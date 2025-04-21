@@ -1,0 +1,12 @@
+# Ignoră node_modules din TOATE subdirectoarele (inclusiv frontend și backend)
+**/node_modules
+
+# Ignoră fișiere de build
+**/dist
+**/build
+
+# Ignoră fișiere sensibile
+**/.env
+
+# Alte fișiere opționale
+.DS_Store

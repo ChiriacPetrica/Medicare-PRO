@@ -1,0 +1,278 @@
+const express = require("express");
+const router = express.Router();
+const { protect } = require("../middleware/auth");
+const User = require("../models/User");
+const MedicalRecord = require("../models/MedicalRecord");
+const mongoose = require("mongoose");
+const multer = require("multer");
+const { GridFSBucket } = require("mongodb");
+const { Readable } = require("stream");
+
+// Multer memory storage
+const upload = multer({ storage: multer.memoryStorage() });
+
+// @route   GET api/user/profile
+router.get("/profile", protect, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select("-password");
+    res.json(user);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server Error");
+  }
+});
+
+// @route   PUT api/user/profile
+router.put("/profile", protect, async (req, res) => {
+  const { firstName, lastName, email, age, weight, height } = req.body;
+  try {
+    let user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ msg: "User not found" });
+
+    if (email !== user.email) {
+      const existingUser = await User.findOne({ email });
+      if (existingUser)
+        return res.status(400).json({ msg: "Email already exists" });
+    }
+
+    const updateFields = {};
+    if (firstName) updateFields.firstName = firstName;
+    if (lastName) updateFields.lastName = lastName;
+    if (email) updateFields.email = email;
+    if (age !== undefined) updateFields.age = age;
+
+    user = await User.findByIdAndUpdate(
+      req.user.id,
+      { $set: updateFields },
+      { new: true, runValidators: false }
+    ).select("-password");
+
+    if (weight !== undefined || height !== undefined) {
+      let medicalRecord = await MedicalRecord.findOne({ userId: req.user.id });
+      if (!medicalRecord) {
+        medicalRecord = new MedicalRecord({
+          userId: req.user.id,
+          weight,
+          height,
+        });
+      } else {
+        if (weight !== undefined) medicalRecord.weight = weight;
+        if (height !== undefined) medicalRecord.height = height;
+      }
+      await medicalRecord.save();
+    }
+
+    res.json(user);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server Error");
+  }
+});
+
+// GET medical record
+router.get("/medical-record", protect, async (req, res) => {
+  try {
+    const medicalRecord = await MedicalRecord.findOne({ userId: req.user._id });
+    if (!medicalRecord)
+      return res.status(404).json({ msg: "Medical record not found" });
+    res.json(medicalRecord);
+  } catch (err) {
+    console.error("Error in medical record route:", err);
+    res.status(500).json({ msg: "Server Error", error: err.message });
+  }
+});
+
+// CREATE medical record
+router.post("/medical-record", protect, async (req, res) => {
+  const {
+    bloodType,
+    age,
+    weight,
+    height,
+    allergies,
+    chronicConditions,
+    surgeries,
+    medications,
+    observations,
+  } = req.body;
+  try {
+    const existingRecord = await MedicalRecord.findOne({ userId: req.user.id });
+    if (existingRecord)
+      return res.status(400).json({ msg: "Medical record already exists" });
+
+    const medicalRecord = new MedicalRecord({
+      userId: req.user.id,
+      bloodType: bloodType || "O+",
+      age: age || 0,
+      weight: weight || 0,
+      height: height || 0,
+      allergies: allergies || [],
+      chronicConditions: chronicConditions || [],
+      surgeries: surgeries || [],
+      medications: medications || [],
+      observations: observations || "",
+      lastUpdated: Date.now(),
+    });
+
+    await medicalRecord.save();
+    res.status(201).json(medicalRecord);
+  } catch (err) {
+    console.error("Error creating medical record:", err);
+    res.status(500).json({ msg: "Server Error", error: err.message });
+  }
+});
+
+// UPDATE medical record
+router.put("/medical-record", protect, async (req, res) => {
+  const {
+    bloodType,
+    age,
+    weight,
+    height,
+    allergies,
+    chronicConditions,
+    surgeries,
+    medications,
+    observations,
+  } = req.body;
+  try {
+    let record = await MedicalRecord.findOne({ userId: req.user.id });
+    if (!record) {
+      record = new MedicalRecord({
+        userId: req.user.id,
+        bloodType: bloodType || "O+",
+        age,
+        weight,
+        height,
+        allergies,
+        chronicConditions,
+        surgeries,
+        medications,
+        observations,
+        lastUpdated: Date.now(),
+      });
+    } else {
+      if (bloodType) record.bloodType = bloodType;
+      if (age !== undefined) record.age = age;
+      if (weight !== undefined) record.weight = weight;
+      if (height !== undefined) record.height = height;
+      if (allergies) record.allergies = allergies;
+      if (chronicConditions) record.chronicConditions = chronicConditions;
+      if (surgeries) record.surgeries = surgeries;
+      if (medications) record.medications = medications;
+      if (observations !== undefined) record.observations = observations;
+      record.lastUpdated = Date.now();
+    }
+
+    await record.save();
+    res.json(record);
+  } catch (err) {
+    console.error("Error updating medical record:", err);
+    res.status(500).json({ msg: "Server Error", error: err.message });
+  }
+});
+
+// UPLOAD medical PDF
+router.post(
+  "/medical-record/pdf",
+  protect,
+  upload.single("file"),
+  async (req, res) => {
+    try {
+      if (!req.file)
+        return res.status(400).json({ message: "No file uploaded" });
+
+      const bucket = new GridFSBucket(mongoose.connection.db, {
+        bucketName: "medicalFiles",
+      });
+      const readableStream = Readable.from(req.file.buffer);
+      const uploadStream = bucket.openUploadStream(
+        `${Date.now()}-${req.file.originalname}`,
+        {
+          metadata: {
+            userId: req.user._id,
+            originalName: req.file.originalname,
+            type: "medicalRecord",
+          },
+        }
+      );
+
+      readableStream
+        .pipe(uploadStream)
+        .on("error", (err) => {
+          console.error("Upload error:", err);
+          res.status(500).json({ message: "Upload failed" });
+        })
+        .on("finish", () => {
+          res
+            .status(201)
+            .json({ message: "File uploaded", fileId: uploadStream.id });
+        });
+    } catch (err) {
+      console.error("UploadPDF error:", err);
+      res.status(500).json({ message: "Server error" });
+    }
+  }
+);
+
+// GET all user's files
+router.get("/medical-record/files", protect, async (req, res) => {
+  try {
+    const bucket = new GridFSBucket(mongoose.connection.db, {
+      bucketName: "medicalFiles",
+    });
+    const files = await bucket
+      .find({ "metadata.userId": req.user._id })
+      .toArray();
+    res.json(files || []);
+  } catch (err) {
+    console.error("Error fetching files:", err);
+    res.json([]);
+  }
+});
+
+// DOWNLOAD file
+router.get("/medical-record/download/:filename", protect, async (req, res) => {
+  try {
+    const bucket = new GridFSBucket(mongoose.connection.db, {
+      bucketName: "medicalFiles",
+    });
+    const file = await bucket.find({ filename: req.params.filename }).next();
+
+    if (!file || file.metadata.userId !== req.user._id.toString()) {
+      return res.status(403).json({ msg: "Not authorized or file not found" });
+    }
+
+    res.set("Content-Type", file.contentType || "application/pdf");
+    res.set(
+      "Content-Disposition",
+      `attachment; filename=\"${file.metadata.originalName}\"`
+    );
+    bucket.openDownloadStreamByName(file.filename).pipe(res);
+  } catch (err) {
+    console.error("Error downloading file:", err);
+    res.status(500).send("Server Error");
+  }
+});
+
+// DELETE file
+router.delete("/medical-record/:filename", protect, async (req, res) => {
+  try {
+    const bucket = new GridFSBucket(mongoose.connection.db, {
+      bucketName: "medicalFiles",
+    });
+    const file = await bucket.find({ filename: req.params.filename }).next();
+
+    if (!file || file.metadata.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ msg: "Not authorized or file not found" });
+    }
+
+    await bucket.delete(file._id);
+    res.json({ msg: "File deleted" });
+  } catch (err) {
+    console.error("Error deleting file:", err);
+    res.status(500).send("Server Error");
+  }
+});
+
+module.exports = router;
