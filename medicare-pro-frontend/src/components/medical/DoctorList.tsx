@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { Button } from "./ui/button";
-import { UserProfile } from "../services/user";
-import { appointmentService } from "../services/appointment";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { Button } from "../ui/button";
+import { User } from "../../services/auth";
+import { appointmentService } from "../../services/appointment";
 import { format, isWeekend } from "date-fns";
 import { ro } from "date-fns/locale";
 import {
@@ -12,18 +12,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "./ui/dialog";
-import { successToast, errorToast } from "./ui/custom-toast";
+} from "../ui/dialog";
+import { successToast, errorToast } from "../ui/custom-toast";
 
 interface DoctorListProps {
   onAppointmentCreated?: () => void;
 }
 
 const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
-  const [doctors, setDoctors] = useState<UserProfile[]>([]);
-  const [selectedDoctor, setSelectedDoctor] = useState<UserProfile | null>(
-    null
-  );
+  const [doctors, setDoctors] = useState<User[]>([]);
+  const [selectedDoctor, setSelectedDoctor] = useState<User | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [availableSlots, setAvailableSlots] = useState<string[]>([]);
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -44,7 +42,7 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
     fetchDoctors();
   }, []);
 
-  const handleDoctorSelect = async (doctor: UserProfile) => {
+  const handleDoctorSelect = async (doctor: User) => {
     setSelectedDoctor(doctor);
     setSelectedDate(null);
     setAvailableSlots([]);

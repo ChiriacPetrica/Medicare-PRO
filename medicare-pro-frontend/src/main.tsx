@@ -1,13 +1,13 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
-import { ThemeProvider } from "./components/theme-provider";
+import { ThemeProvider } from "./components/providers/theme-provider";
 import { AuthProvider } from "./context/AuthContext";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Appointments from "./pages/Appointments";
-import Layout from "./components/Layout";
+import Layout from "./components/layout/Layout";
 import ProtectedRoute from "./pages/ProtectedRoute";
 import NotFound from "./pages/404";
 import Unauthorized from "./pages/Unauthorized";

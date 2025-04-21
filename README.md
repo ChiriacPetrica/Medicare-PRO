@@ -38,7 +38,6 @@ Proiectul este structurat în două componente:
 
 ## 🧰 Tehnologii utilizate
 
-| ------------- |
 | React + Vite |
 | Express.js |
 | MongoDB Atlas |

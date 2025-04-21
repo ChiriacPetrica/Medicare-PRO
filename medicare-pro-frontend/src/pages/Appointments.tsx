@@ -5,9 +5,9 @@ import {
   TabsList,
   TabsTrigger,
 } from "../components/ui/tabs";
-import DoctorList from "../components/DoctorList";
-import AppointmentList from "../components/AppointmentList";
-import DoctorAppointmentList from "../components/DoctorAppointmentList";
+import DoctorList from "../components/medical/DoctorList";
+import AppointmentList from "../components/medical/AppointmentList";
+import DoctorAppointmentList from "../components/medical/DoctorAppointmentList";
 import { Calendar, List } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
@@ -16,7 +16,7 @@ const Appointments: React.FC = () => {
   const isDoctor = user?.role === "doctor";
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-8 h-screen overflow-y-auto">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-foreground">

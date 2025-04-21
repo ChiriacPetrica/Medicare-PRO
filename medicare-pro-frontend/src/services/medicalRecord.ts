@@ -1,5 +1,5 @@
 import { MedicalRecord } from "../services/user";
-import { api } from "./auth";
+import { api } from "../lib/api";
 
 export const medicalRecordService = {
   async getPatientMedicalRecord(patientId: string): Promise<MedicalRecord> {

@@ -1,6 +1,6 @@
 import { useAuth } from "../context/AuthContext";
-import PatientDashboard from "./PatientDashboard";
-import DoctorDashboard from "./DoctorDashboard";
+import PatientDashboard from "../pages/dashboard/PatientDashboard";
+import DoctorDashboard from "../pages/dashboard/DoctorDashboard";
 
 const Dashboard = () => {
   const { user } = useAuth();

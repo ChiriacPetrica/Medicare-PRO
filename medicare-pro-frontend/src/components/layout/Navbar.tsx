@@ -1,15 +1,15 @@
-import { useNavigate } from "react-router";
-import { Button } from "./ui/button";
-import { ModeToggle } from "./ui/mode-toggle";
-import { Avatar, AvatarFallback } from "./ui/avatar";
+import { useLocation, useNavigate } from "react-router";
+import { Button } from "../ui/button";
+import { ModeToggle } from "../ui/mode-toggle";
+import { Avatar, AvatarFallback } from "../ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
+} from "../ui/dropdown-menu";
 import { LogOut, User, Stethoscope, Calendar } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../../context/AuthContext";
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -19,6 +19,7 @@ const Navbar = () => {
     logout();
     navigate("/login");
   };
+  const location = useLocation();
 
   return (
     <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -31,14 +32,24 @@ const Navbar = () => {
           <span className="font-semibold">Medicare PRO</span>
         </div>
 
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex-1 flex items-center justify-center gap-2">
           <Button
-            variant="ghost"
+            variant={
+              location.pathname === "/appointments" ? "default" : "ghost"
+            }
             className="flex items-center gap-2"
             onClick={() => navigate("/appointments")}
           >
             <Calendar className="h-4 w-4" />
             Programări
+          </Button>
+          <Button
+            variant={location.pathname === "/profile" ? "default" : "ghost"}
+            className="flex items-center gap-2"
+            onClick={() => navigate("/profile")}
+          >
+            <User className="h-4 w-4" />
+            Profil
           </Button>
         </div>
 

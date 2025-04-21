@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AuthLayout } from "../components/AuthLayout";
+import { AuthLayout } from "../components/layout/AuthLayout";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Loader2, Eye, EyeOff } from "lucide-react";
@@ -12,7 +12,7 @@ import {
 import { useNavigate, Link } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import { Alert, AlertDescription } from "../components/ui/alert";
-import { registerSchema, RegisterFormData } from "../forms/registerSchema";
+import { registerSchema, RegisterFormData } from "../schemas/registerSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import {

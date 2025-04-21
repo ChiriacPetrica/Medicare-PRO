@@ -4,9 +4,12 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "../components/ui/card";
+} from "../../components/ui/card";
 import { Calendar, Users, FileText, Stethoscope } from "lucide-react";
-import { getDashboardData, DashboardData } from "../services/doctorDashboard";
+import {
+  getDashboardData,
+  DashboardData,
+} from "../../services/doctorDashboard";
 
 // Import recharts components
 import {

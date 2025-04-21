@@ -239,7 +239,7 @@ router.get("/medical-record/download/:filename", protect, async (req, res) => {
     });
     const file = await bucket.find({ filename: req.params.filename }).next();
 
-    if (!file || file.metadata.userId !== req.user._id.toString()) {
+    if (!file || file.metadata.userId.toString() !== req.user._id.toString()) {
       return res.status(403).json({ msg: "Not authorized or file not found" });
     }
 
@@ -272,6 +272,119 @@ router.delete("/medical-record/:filename", protect, async (req, res) => {
   } catch (err) {
     console.error("Error deleting file:", err);
     res.status(500).send("Server Error");
+  }
+});
+
+const PDFDocument = require("pdfkit");
+
+router.get("/medical-record/pdf", protect, async (req, res) => {
+  try {
+    const record = await MedicalRecord.findOne({
+      userId: req.user._id,
+    }).populate("userId"); // Assuming userId is a reference to the User model
+
+    if (!record) {
+      return res.status(404).json({ message: "Fisa medicala nu exista" });
+    }
+
+    const user = record.userId; // Access the user information
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", "inline; filename=fisa-medicala.pdf");
+
+    const doc = new PDFDocument({ margin: 50 });
+    doc.pipe(res);
+
+    // === Antet ===
+    doc
+      .fontSize(18)
+      .fillColor("#000")
+      .text("Fisa Medicala", { align: "center" })
+      .moveDown(0.5);
+
+    doc
+      .fontSize(12)
+      .fillColor("#444")
+      .text(`Data generarii: ${new Date().toLocaleDateString("ro-RO")}`, {
+        align: "right",
+      })
+      .moveDown(1.5);
+
+    // === Sectiune: Informatii de baza ===
+    doc
+      .fontSize(14)
+      .fillColor("#000")
+      .text("1. Informatii de baza", { underline: true })
+      .moveDown(0.8);
+
+    // Add user information
+    doc
+      .fontSize(12)
+      .text(`Nume: ${user.firstName}`)
+      .text(`Prenume: ${user.lastName}`) // Assuming user has a 'name' field
+      .text(`CNP: ${user.cnp}`) // Assuming user has a 'cnp' field
+      .text(`Varsta: ${user.age} ani`) // Assuming user has an 'age' field
+      .text(`Grupa sanguina: ${record.bloodType}`)
+      .text(`Greutate: ${record.weight} kg`)
+      .text(`Inaltime: ${record.height} cm`)
+      .moveDown(1.2);
+
+    // === Sectiune: Istoric medical ===
+    doc
+      .fontSize(14)
+      .text("2. Istoric medical", { underline: true })
+      .moveDown(0.8);
+
+    doc
+      .fontSize(12)
+      .text(`Alergii: ${record.allergies?.join(", ") || "N/A"}`)
+      .text(
+        `Afectiuni cronice: ${record.chronicConditions?.join(", ") || "N/A"}`
+      )
+      .text(
+        `Interventii chirurgicale: ${record.surgeries?.join(", ") || "N/A"}`
+      )
+      .text(
+        `Medicamente administrate: ${record.medications?.join(", ") || "N/A"}`
+      )
+      .moveDown(1.2);
+
+    // === Sectiune: Observatii ===
+    doc
+      .fontSize(14)
+      .text("3. Observatii generale", { underline: true })
+      .moveDown(0.8);
+
+    doc
+      .fontSize(12)
+      .text(`Observatii: ${record.observations || "N/A"}`)
+      .text(
+        `Ultima actualizare: ${
+          record.lastUpdated
+            ? new Date(record.lastUpdated).toLocaleDateString("ro-RO")
+            : "N/A"
+        }`
+      )
+      .moveDown(2);
+
+    // === Footer / Disclaimer ===
+    doc
+      .fontSize(10)
+      .fillColor("gray")
+      .text(
+        "Acest document este generat automat din sistemul informatic Medicare PRO si are caracter informativ.",
+        { align: "center" }
+      )
+      .moveDown(0.3)
+      .text(
+        "Nu este valabil fara semnatura si stampila unei unitati medicale autorizate.",
+        { align: "center" }
+      );
+
+    doc.end();
+  } catch (err) {
+    console.error("Eroare la generarea PDF:", err);
+    res.status(500).json({ message: "Eroare server" });
   }
 });
 

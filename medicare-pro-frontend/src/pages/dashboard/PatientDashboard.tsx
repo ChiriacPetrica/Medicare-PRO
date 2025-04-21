@@ -4,10 +4,10 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "../components/ui/card";
+} from "../../components/ui/card";
 import { Calendar, Stethoscope, FileText } from "lucide-react";
-import { appointmentService } from "../services/appointment";
-import { errorToast } from "../components/ui/custom-toast";
+import { appointmentService } from "../../services/appointment";
+import { errorToast } from "../../components/ui/custom-toast";
 
 const PatientDashboard: React.FC = () => {
   const [upcomingAppointments, setUpcomingAppointments] = useState(0);
@@ -29,10 +29,7 @@ const PatientDashboard: React.FC = () => {
 
       // Filter past appointments
       const past = appointments.filter(
-        (appointment) =>
-          new Date(appointment.startTime) < now ||
-          appointment.status === "finalizată" ||
-          appointment.status === "anulată"
+        (appointment) => new Date(appointment.startTime) < now
       );
       setPastAppointments(past.length);
     } catch (error) {

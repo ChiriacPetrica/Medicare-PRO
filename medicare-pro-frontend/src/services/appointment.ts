@@ -1,5 +1,5 @@
-import { api } from "./auth";
-import { UserProfile } from "./user";
+import { api } from "../lib/api";
+import { User } from "./auth";
 
 export interface AppointmentSlot {
   startTime: string;
@@ -15,7 +15,7 @@ export interface Medication {
 
 export interface Appointment {
   _id: string;
-  doctorId: UserProfile;
+  doctorId: User;
   userId: {
     _id: string;
     firstName: string;
@@ -28,8 +28,8 @@ export interface Appointment {
 }
 
 export const appointmentService = {
-  async getDoctors(): Promise<UserProfile[]> {
-    const response = await api.get<UserProfile[]>("/appointments/doctors");
+  async getDoctors(): Promise<User[]> {
+    const response = await api.get<User[]>("/appointments/doctors");
     return response.data;
   },
 

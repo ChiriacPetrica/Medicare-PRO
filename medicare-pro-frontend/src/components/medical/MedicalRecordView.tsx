@@ -1,7 +1,7 @@
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { MedicalRecord } from "../services/user";
-import { Badge } from "./ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { MedicalRecord } from "../../services/user";
+import { Badge } from "../ui/badge";
 import { AlertCircle, Heart, Pill, Scissors, Ruler, Scale } from "lucide-react";
 
 interface MedicalRecordViewProps {

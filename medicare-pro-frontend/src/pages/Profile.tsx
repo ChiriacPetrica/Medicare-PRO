@@ -22,7 +22,7 @@ import { Label } from "../components/ui/label";
 import { userService } from "../services/user";
 import { useAuth } from "../context/AuthContext";
 import { Toaster } from "../components/ui/sonner";
-import { Download, Trash2 } from "lucide-react";
+import { Download, Loader, Trash2 } from "lucide-react";
 import axios from "axios";
 import { errorToast, successToast } from "../components/ui/custom-toast";
 
@@ -190,21 +190,35 @@ const Profile = () => {
       setIsLoading(false);
     }
   };
+  const [loadingPDF, setLoadingPDF] = useState(false);
 
   const handleDownloadPDF = async () => {
+    setLoadingPDF(true);
     try {
-      const blob = await userService.downloadMedicalRecordPDF();
+      const response = await axios.get(
+        "http://localhost:5000/api/user/medical-record/pdf",
+        {
+          responseType: "blob",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const blob = new Blob([response.data], { type: "application/pdf" });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "medical-record.pdf";
+      a.download = "fisa-medicala.pdf";
       document.body.appendChild(a);
       a.click();
-      window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
     } catch (error) {
-      console.error("Error downloading PDF:", error);
-      errorToast("Eroare la descarcarea fisei medicale");
+      console.error("Eroare la descărcarea fișei medicale:", error);
+      errorToast("Eroare la descărcarea fișei medicale");
+    } finally {
+      setLoadingPDF(false);
     }
   };
 
@@ -251,8 +265,11 @@ const Profile = () => {
   const handleDownloadFile = async (filename: string) => {
     try {
       const response = await axios.get(
-        `"http://localhost:5000/api/user/medical-record/download/${filename}`,
+        `http://localhost:5000/api/user/medical-record/download/${filename}`,
         {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
           responseType: "blob",
         }
       );
@@ -263,7 +280,7 @@ const Profile = () => {
       link.setAttribute("download", filename);
       document.body.appendChild(link);
       link.click();
-      link.remove();
+      document.body.removeChild(link);
     } catch (error) {
       console.error("Error downloading file:", error);
       errorToast("Eroare la descărcarea fișierului");
@@ -291,7 +308,7 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background p-4">
+    <div className="h-screen bg-background p-4 outline overflow-y-auto">
       <div className="max-w-4xl mx-auto">
         <Toaster />
         <h1 className="text-3xl font-bold mb-6 text-center">Profilul meu</h1>
@@ -415,10 +432,20 @@ const Profile = () => {
                     <Button
                       onClick={handleDownloadPDF}
                       variant="outline"
+                      disabled={loadingPDF}
                       className="flex items-center gap-2"
                     >
-                      <Download className="h-4 w-4" />
-                      Descarcă PDF
+                      {loadingPDF ? (
+                        <>
+                          <Loader className="h-4 w-4 animate-spin" />
+                          Se descarcă...
+                        </>
+                      ) : (
+                        <>
+                          <Download className="h-4 w-4" />
+                          Descarcă PDF
+                        </>
+                      )}
                     </Button>
                   </div>
                   <form

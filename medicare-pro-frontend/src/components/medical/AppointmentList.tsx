@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { Badge } from "../components/ui/badge";
-import { appointmentService } from "../services/appointment";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { Badge } from "../../components/ui/badge";
+import { appointmentService } from "../../services/appointment";
 import { format } from "date-fns";
 import { ro } from "date-fns/locale";
 import { Calendar, Clock, Pill } from "lucide-react";
-import { Appointment } from "../services/appointment";
+import { Appointment } from "../../services/appointment";
 
 const AppointmentList: React.FC = () => {
   const [appointments, setAppointments] = useState<Appointment[]>([]);

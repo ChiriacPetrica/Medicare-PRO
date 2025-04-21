@@ -1,15 +1,14 @@
 import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { Badge } from "./ui/badge";
-import { Button } from "./ui/button";
-import { Appointment, appointmentService } from "../services/appointment";
-import { medicalRecordService } from "../services/medicalRecord";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Appointment, appointmentService } from "../../services/appointment";
+import { medicalRecordService } from "../../services/medicalRecord";
 import { format } from "date-fns";
 import { ro } from "date-fns/locale";
 import { Calendar, Clock, User, Check, X, FileText } from "lucide-react";
-import { MedicalRecord } from "../services/user";
-import { MedicalRecordView } from "./MedicalRecordView";
-
+import { MedicalRecord } from "../../services/user";
+import { MedicalRecordView } from "../medical/MedicalRecordView";
 
 const DoctorAppointmentList: React.FC = () => {
   const [appointments, setAppointments] = useState<Appointment[]>([]);

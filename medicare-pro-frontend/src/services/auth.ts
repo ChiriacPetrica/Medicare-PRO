@@ -1,23 +1,5 @@
-import axios from "axios";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-
-// Create axios instance with default config
-export const api = axios.create({
-  baseURL: API_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
-
-// Add response interceptor for better error handling
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    console.error("API Error:", error.response?.data || error.message);
-    return Promise.reject(error);
-  }
-);
+// auth.ts
+import { api } from "../lib/api";
 
 export interface User {
   _id: string;
@@ -51,51 +33,31 @@ export interface RegisterCredentials extends LoginCredentials {
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
-    try {
-      const response = await api.post<AuthResponse>("/auth/login", credentials);
-      if (response.data.token) {
-        const token = response.data.token.trim();
-        localStorage.setItem("token", token);
-        api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-      } else {
-        console.warn("No token received in login response");
-      }
-      return response.data;
-    } catch (error) {
-      console.error("Login error:", error);
-      throw error;
+    const response = await api.post<AuthResponse>("/auth/login", credentials);
+    const token = response.data.token?.trim();
+    if (token) {
+      localStorage.setItem("token", token);
+      api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
     }
+    return response.data;
   },
 
   async register(credentials: RegisterCredentials): Promise<AuthResponse> {
-    try {
-      const response = await api.post<AuthResponse>(
-        "/auth/register",
-        credentials
-      );
-      if (response.data.token) {
-        const token = response.data.token.trim();
-        localStorage.setItem("token", token);
-        api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-        console.log("Registration successful, token stored");
-      }
-      return response.data;
-    } catch (error) {
-      console.error("Registration error:", error);
-      throw error;
+    const response = await api.post<AuthResponse>(
+      "/auth/register",
+      credentials
+    );
+    const token = response.data.token?.trim();
+    if (token) {
+      localStorage.setItem("token", token);
+      api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
     }
+    return response.data;
   },
 
   async getCurrentUser(): Promise<User> {
-    try {
-      const response = await api.get<User>("/user/profile");
-      return response.data;
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response?.status === 401) {
-        this.logout();
-      }
-      throw error;
-    }
+    const response = await api.get<User>("/user/profile");
+    return response.data;
   },
 
   logout(): void {
@@ -104,17 +66,7 @@ export const authService = {
   },
 
   getToken(): string | null {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      // console.warn("No authentication token found in localStorage");
-      return null;
-    }
-    const trimmedToken = token.trim();
-    if (trimmedToken !== token) {
-      // console.warn("Token had whitespace, trimming it");
-      localStorage.setItem("token", trimmedToken);
-    }
-    return trimmedToken;
+    return localStorage.getItem("token")?.trim() || null;
   },
 
   isAuthenticated(): boolean {

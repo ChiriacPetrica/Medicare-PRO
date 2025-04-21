@@ -4,8 +4,8 @@ import {
   User,
   LoginCredentials,
   RegisterCredentials,
-  api,
 } from "../services/auth";
+import { api } from "../lib/api";
 import axios from "axios";
 
 interface AuthContextType {
