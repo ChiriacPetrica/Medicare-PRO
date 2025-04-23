@@ -66,15 +66,8 @@ export const appointmentService = {
     const response = await api.get<Appointment[]>("/appointments/doctor");
     return response.data;
   },
-
-  async updateAppointmentStatus(
-    appointmentId: string,
-    action: "accept" | "reject"
-  ): Promise<Appointment> {
-    const response = await api.patch<Appointment>(
-      `/appointments/${appointmentId}/status`,
-      { action }
-    );
+  async updateAppointmentStatus(id: string, action: "cancel") {
+    const response = await api.patch(`/appointments/${id}/status`, { action });
     return response.data;
   },
 };

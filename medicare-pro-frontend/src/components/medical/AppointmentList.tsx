@@ -4,18 +4,32 @@ import { Badge } from "../../components/ui/badge";
 import { appointmentService } from "../../services/appointment";
 import { format } from "date-fns";
 import { ro } from "date-fns/locale";
-import { Calendar, Clock, Pill } from "lucide-react";
+import { Calendar, Clock, Pill, X } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
+import { Button } from "../ui/button";
 import { Appointment } from "../../services/appointment";
+import { errorToast, successToast } from "../ui/custom-toast";
 
 const AppointmentList: React.FC = () => {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [selectedAppointmentId, setSelectedAppointmentId] = useState<
+    string | null
+  >(null);
 
   useEffect(() => {
     const fetchAppointments = async () => {
       try {
         const data = await appointmentService.getPatientAppointments();
-        setAppointments(data as unknown as Appointment[]);
+        setAppointments(data);
       } catch (error) {
         console.error("Error fetching appointments:", error);
       } finally {
@@ -25,6 +39,29 @@ const AppointmentList: React.FC = () => {
 
     fetchAppointments();
   }, []);
+
+  const handleCancel = async () => {
+    if (!selectedAppointmentId) return;
+    try {
+      await appointmentService.updateAppointmentStatus(
+        selectedAppointmentId,
+        "cancel"
+      );
+      setAppointments((prev) =>
+        prev.map((appt) =>
+          appt._id === selectedAppointmentId
+            ? { ...appt, status: "anulată" }
+            : appt
+        )
+      );
+      successToast("Programarea a fost anulată");
+    } catch (error) {
+      console.error("Error canceling appointment:", error);
+      errorToast("Eroare la anularea programării");
+    } finally {
+      setCancelDialogOpen(false);
+    }
+  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -81,9 +118,7 @@ const AppointmentList: React.FC = () => {
                   {format(
                     new Date(appointment.startTime),
                     "EEEE, d MMMM yyyy",
-                    {
-                      locale: ro,
-                    }
+                    { locale: ro }
                   )}
                 </span>
               </div>
@@ -94,32 +129,70 @@ const AppointmentList: React.FC = () => {
                   {format(new Date(appointment.endTime), "HH:mm")}
                 </span>
               </div>
-              {appointment.medication && (
-                <div className="mt-4 pt-4 border-t">
-                  <div className="flex items-center gap-2 text-sm font-medium mb-2">
-                    <Pill className="h-4 w-4 text-primary" />
-                    <span>Medicație prescrisă</span>
-                  </div>
-                  <div className="pl-6 space-y-1">
-                    <p className="text-sm">
-                      <span className="font-medium">Medicament:</span>{" "}
-                      {appointment.medication.name}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-medium">Doza:</span>{" "}
-                      {appointment.medication.dosage}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-medium">Instrucțiuni:</span>{" "}
-                      {appointment.medication.instructions}
-                    </p>
-                  </div>
-                </div>
+
+              {appointment.status === "confirmată" && (
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    setSelectedAppointmentId(appointment._id);
+                    setCancelDialogOpen(true);
+                  }}
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Anulează
+                </Button>
               )}
+
+              {appointment.status === "finalizată" &&
+                appointment.medication && (
+                  <div className="mt-4 pt-4 border-t">
+                    <div className="flex items-center gap-2 text-sm font-medium mb-2">
+                      <Pill className="h-4 w-4 text-primary" />
+                      <span>Medicație prescrisă</span>
+                    </div>
+                    <div className="pl-6 space-y-1">
+                      <p className="text-sm">
+                        <span className="font-medium">Medicament:</span>{" "}
+                        {appointment.medication.name}
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-medium">Doza:</span>{" "}
+                        {appointment.medication.dosage}
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-medium">Instrucțiuni:</span>{" "}
+                        {appointment.medication.instructions}
+                      </p>
+                    </div>
+                  </div>
+                )}
             </div>
           </CardContent>
         </Card>
       ))}
+
+      <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirmă anularea</DialogTitle>
+            <DialogDescription>
+              Ești sigur că vrei să anulezi această programare?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setCancelDialogOpen(false)}
+            >
+              Renunță
+            </Button>
+            <Button variant="destructive" onClick={handleCancel}>
+              Confirmă anularea
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

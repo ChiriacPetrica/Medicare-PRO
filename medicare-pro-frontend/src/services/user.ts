@@ -1,5 +1,5 @@
 import { api } from "../lib/api";
-import { authService } from "./auth";
+import { authService, User } from "./auth";
 
 export interface MedicalRecord {
   _id: string;
@@ -17,6 +17,11 @@ export interface MedicalRecord {
 }
 
 export const userService = {
+  async getUserById(userId: string): Promise<User> {
+    const response = await api.get(`/user/${userId}`);
+    return response.data;
+  },
+
   async getProfile() {
     const response = await api.get("/user/profile");
     return response.data;
@@ -55,6 +60,11 @@ export const userService = {
     const response = await api.post("/user/medical-record/pdf", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
+    return response.data;
+  },
+
+  async getAllPatients() {
+    const response = await api.get("/user/patients");
     return response.data;
   },
 

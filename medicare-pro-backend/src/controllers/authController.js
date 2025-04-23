@@ -5,7 +5,7 @@ const MedicalRecord = require("../models/MedicalRecord");
 
 const register = async (req, res) => {
   try {
-    const { email, password, firstName, lastName } = req.body;
+    const { email, password, firstName, lastName, cnp, age, sex } = req.body;
 
     let user = await User.findOne({ email });
     if (user) {
@@ -21,6 +21,8 @@ const register = async (req, res) => {
       firstName,
       lastName,
       role: "patient",
+      cnp,
+      sex,
     });
 
     // Hash password
@@ -34,7 +36,7 @@ const register = async (req, res) => {
     const medicalRecord = new MedicalRecord({
       userId: user._id,
       bloodType: "O+",
-      age: 0,
+      age,
       weight: 0,
       height: 0,
       allergies: [],

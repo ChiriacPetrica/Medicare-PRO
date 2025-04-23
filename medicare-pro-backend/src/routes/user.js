@@ -172,6 +172,77 @@ router.put("/medical-record", protect, async (req, res) => {
   }
 });
 
+// PUT /api/user/medical-record/:userId
+router.put("/medical-record/:userId", protect, async (req, res) => {
+  if (req.user.role !== "doctor") {
+    return res.status(403).json({ message: "Access denied" });
+  }
+
+  const { userId } = req.params;
+  const {
+    bloodType,
+    age,
+    weight,
+    height,
+    allergies,
+    chronicConditions,
+    surgeries,
+    medications,
+    observations,
+  } = req.body;
+
+  try {
+    let record = await MedicalRecord.findOne({ userId });
+
+    if (!record) {
+      record = new MedicalRecord({
+        userId,
+        bloodType: bloodType || "O+",
+        age,
+        weight,
+        height,
+        allergies,
+        chronicConditions,
+        surgeries,
+        medications,
+        observations,
+        lastUpdated: Date.now(),
+      });
+    } else {
+      if (bloodType) record.bloodType = bloodType;
+      if (age !== undefined) record.age = age;
+      if (weight !== undefined) record.weight = weight;
+      if (height !== undefined) record.height = height;
+      if (allergies) record.allergies = allergies;
+      if (chronicConditions) record.chronicConditions = chronicConditions;
+      if (surgeries) record.surgeries = surgeries;
+      if (medications) record.medications = medications;
+      if (observations !== undefined) record.observations = observations;
+      record.lastUpdated = Date.now();
+    }
+
+    await record.save();
+    res.json(record);
+  } catch (err) {
+    console.error("Doctor update error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+router.get("/patients", protect, async (req, res) => {
+  try {
+    if (req.user.role !== "doctor") {
+      return res.status(403).json({ message: "Access denied" });
+    }
+
+    const patients = await User.find({ role: "patient" }).select("-password");
+    res.json(patients);
+  } catch (err) {
+    console.error("Error fetching patients:", err);
+    res.status(500).send("Server Error");
+  }
+});
+
 // UPLOAD medical PDF
 router.post(
   "/medical-record/pdf",
@@ -214,6 +285,17 @@ router.post(
     }
   }
 );
+
+router.get("/:id", protect, async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id).select("-password");
+    if (!user) return res.status(404).json({ message: "User not found" });
+    res.json(user);
+  } catch (err) {
+    console.error("Error fetching user:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
 
 // GET all user's files
 router.get("/medical-record/files", protect, async (req, res) => {
@@ -323,7 +405,7 @@ router.get("/medical-record/pdf", protect, async (req, res) => {
       .text(`Nume: ${user.firstName}`)
       .text(`Prenume: ${user.lastName}`) // Assuming user has a 'name' field
       .text(`CNP: ${user.cnp}`) // Assuming user has a 'cnp' field
-      .text(`Varsta: ${user.age} ani`) // Assuming user has an 'age' field
+      .text(`Varsta: ${record.age} ani`) // Assuming user has an 'age' field
       .text(`Grupa sanguina: ${record.bloodType}`)
       .text(`Greutate: ${record.weight} kg`)
       .text(`Inaltime: ${record.height} cm`)

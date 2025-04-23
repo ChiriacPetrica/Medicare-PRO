@@ -6,6 +6,14 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Card, CardContent } from "../components/ui/card";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../components/ui/dialog";
+import {
   Tabs,
   TabsContent,
   TabsList,
@@ -22,7 +30,14 @@ import { Label } from "../components/ui/label";
 import { userService } from "../services/user";
 import { useAuth } from "../context/AuthContext";
 import { Toaster } from "../components/ui/sonner";
-import { Download, Loader, Trash2 } from "lucide-react";
+import {
+  Download,
+  FileArchive,
+  FileText,
+  Loader,
+  Trash2,
+  User,
+} from "lucide-react";
 import axios from "axios";
 import { errorToast, successToast } from "../components/ui/custom-toast";
 
@@ -32,10 +47,6 @@ const profileSchema = z.object({
   firstName: z.string().min(1, "Numele este obligatoriu"),
   lastName: z.string().min(1, "Prenumele este obligatoriu"),
   role: z.string(),
-  age: z
-    .number({ required_error: "Vârsta este obligatorie" })
-    .min(14, "Trebuie să ai cel puțin 14 ani pentru a te înregistra")
-    .max(150, "Vârsta pare invalidă"),
   cnp: z.string(),
   avatar: z.string(),
   sex: z.enum(["male", "female"]),
@@ -51,6 +62,15 @@ const editableMedicalRecordSchema = z.object({
     .number()
     .min(0, "Înălțimea nu poate fi negativă")
     .max(250, "Înălțimea nu poate fi mai mare de 250 cm"),
+  age: z
+    .number()
+    .min(0, "Vârsta nu poate fi negativă")
+    .max(150, "Vârsta pare invalidă"),
+  allergies: z.string().optional(),
+  chronicConditions: z.string().optional(),
+  surgeries: z.string().optional(),
+  medications: z.string().optional(),
+  observations: z.string().optional(),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -63,6 +83,7 @@ interface MedicalRecordFormData {
   _id?: string;
   userId?: string;
   bloodType: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
+  age: number;
   weight: number;
   height: number;
   allergies: string[];
@@ -74,7 +95,7 @@ interface MedicalRecordFormData {
 }
 
 const Profile = () => {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
   const [medicalFiles, setMedicalFiles] = useState<
@@ -92,7 +113,6 @@ const Profile = () => {
       lastName: user?.lastName || "",
       email: user?.email || "",
       role: user?.role || "",
-      age: user?.age || 0,
       cnp: user?.cnp || "",
       avatar: user?.avatar || "",
       sex: user?.sex || "male",
@@ -102,9 +122,15 @@ const Profile = () => {
   const editableMedicalRecordForm = useForm<EditableMedicalRecordFormData>({
     resolver: zodResolver(editableMedicalRecordSchema),
     defaultValues: {
-      bloodType: medicalRecord?.bloodType || "O+",
-      weight: medicalRecord?.weight || 0,
-      height: medicalRecord?.height || 0,
+      bloodType: "O+",
+      weight: 0,
+      height: 0,
+      age: medicalRecord?.age || 0,
+      allergies: "",
+      chronicConditions: "",
+      surgeries: "",
+      medications: "",
+      observations: "",
     },
   });
   const token = localStorage.getItem("token");
@@ -127,6 +153,13 @@ const Profile = () => {
             bloodType: response.data.bloodType || "O+",
             weight: response.data.weight || 0,
             height: response.data.height || 0,
+            age: response.data.age || 0,
+            allergies: response.data.allergies?.join(", ") || "",
+            chronicConditions:
+              response.data.chronicConditions?.join(", ") || "",
+            surgeries: response.data.surgeries?.join(", ") || "",
+            medications: response.data.medications?.join(", ") || "",
+            observations: response.data.observations || "",
           });
         }
       } catch (error) {
@@ -162,34 +195,56 @@ const Profile = () => {
     }
   }, [isDoctor]);
 
-  const onSubmit: SubmitHandler<ProfileFormData> = async (data) => {
+  const onSubmit: SubmitHandler<ProfileFormData> = (data) => {
+    setPendingProfileData(data);
+    setShowProfileConfirm(true);
+  };
+  const confirmProfileSubmit = async () => {
+    if (!pendingProfileData) return;
+    setIsLoading(true);
     try {
-      await userService.updateProfile(data);
+      await userService.updateProfile(pendingProfileData);
+
+      const updatedProfile = await userService.getProfile();
+      updateUser(updatedProfile); // <-- asta e cheia
+
       successToast("Profilul a fost actualizat cu succes!");
     } catch (err) {
-      console.error("Error updating profile:", err);
       errorToast("A apărut o eroare la actualizarea profilului");
+    } finally {
+      setIsLoading(false);
+      setShowProfileConfirm(false);
     }
   };
 
   const onEditableMedicalRecordSubmit: SubmitHandler<
     EditableMedicalRecordFormData
-  > = async (data) => {
+  > = (data) => {
+    setPendingMedicalData(data);
+    setShowMedicalConfirm(true);
+  };
+  const confirmMedicalSubmit = async () => {
+    if (!pendingMedicalData) return;
     setIsLoading(true);
     try {
-      await axios.put("http://localhost:5000/api/user/medical-record", data, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      await axios.put(
+        "http://localhost:5000/api/user/medical-record",
+        pendingMedicalData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
       successToast("Datele medicale au fost actualizate cu succes!");
     } catch (err) {
-      console.error("Error updating medical record:", err);
       errorToast("A apărut o eroare la actualizarea datelor medicale");
     } finally {
       setIsLoading(false);
+      setShowMedicalConfirm(false);
     }
   };
+
   const [loadingPDF, setLoadingPDF] = useState(false);
 
   const handleDownloadPDF = async () => {
@@ -287,10 +342,11 @@ const Profile = () => {
     }
   };
 
-  const handleDeleteFile = async (filename: string) => {
+  const confirmDeleteFile = async () => {
+    if (!fileToDelete) return;
     try {
       await axios.delete(
-        `http://localhost:5000/api/user/medical-record/${filename}`,
+        `http://localhost:5000/api/user/medical-record/${fileToDelete}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -298,49 +354,68 @@ const Profile = () => {
         }
       );
       setMedicalFiles((prev) =>
-        prev.filter((file) => file.filename !== filename)
+        prev.filter((file) => file.filename !== fileToDelete)
       );
       successToast("Fișier șters cu succes!");
     } catch (error) {
-      console.error("Error deleting file:", error);
       errorToast("Eroare la ștergerea fișierului");
+    } finally {
+      setShowDeleteConfirm(false);
+      setFileToDelete(null);
     }
   };
 
+  const [showProfileConfirm, setShowProfileConfirm] = useState(false);
+  const [pendingProfileData, setPendingProfileData] =
+    useState<ProfileFormData | null>(null);
+  const [showMedicalConfirm, setShowMedicalConfirm] = useState(false);
+  const [pendingMedicalData, setPendingMedicalData] =
+    useState<EditableMedicalRecordFormData | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [fileToDelete, setFileToDelete] = useState<string | null>(null);
+
   return (
-    <div className="h-screen bg-background p-4 outline overflow-y-auto">
+    <div className="h-screen bg-background overflow-y-auto">
       <div className="max-w-4xl mx-auto">
         <Toaster />
-        <h1 className="text-3xl font-bold mb-6 text-center">Profilul meu</h1>
+        <h1 className="text-3xl font-bold my-6 text-center">Profilul meu</h1>
         <Tabs defaultValue="profile" className="w-full">
           <TabsList
-            className={`grid w-full ${
-              isDoctor ? "grid-cols-1" : "grid-cols-3"
+            className={`w-full gap-2 no-scrollbar ${
+              isDoctor ? "flex justify-center" : "sm:grid sm:grid-cols-3"
             }`}
           >
             <TabsTrigger
               value="profile"
-              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              className={`flex items-center justify-center gap-1 text-sm px-2 sm:px-4 py-2 whitespace-nowrap min-w-0 truncate data-[state=active]:bg-primary data-[state=active]:text-primary-foreground ${
+                isDoctor ? "w-full" : ""
+              }`}
             >
-              Informatii personale
+              <User className="h-4 w-4 shrink-0" />
+              <span className="truncate">Profil</span>
             </TabsTrigger>
+
             {!isDoctor && (
               <>
                 <TabsTrigger
                   value="medical"
-                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                  className="flex items-center justify-center gap-1 text-sm px-2 sm:px-4 py-2 whitespace-nowrap min-w-0 truncate data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
                 >
-                  Dosar medical
+                  <FileText className="h-4 w-4 shrink-0" />
+                  <span className="truncate">Fișă medicală</span>
                 </TabsTrigger>
+
                 <TabsTrigger
                   value="documents"
-                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                  className="flex items-center justify-center gap-1 text-sm px-2 sm:px-4 py-2 whitespace-nowrap min-w-0 truncate data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
                 >
-                  Documente medicale
+                  <FileArchive className="h-4 w-4 shrink-0" />
+                  <span className="truncate">Documente</span>
                 </TabsTrigger>
               </>
             )}
           </TabsList>
+
           <TabsContent value="profile">
             <Card>
               <CardContent>
@@ -377,44 +452,34 @@ const Profile = () => {
                       </p>
                     )}
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="age">Vârstă</Label>
-                      <Input
-                        type="number"
-                        {...profileForm.register("age", {
-                          valueAsNumber: true,
-                        })}
-                      />
-                      {profileForm.formState.errors.age && (
-                        <p className="text-sm text-red-500">
-                          {profileForm.formState.errors.age.message}
-                        </p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="cnp">CNP</Label>
-                      <Input {...profileForm.register("cnp")} disabled />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="sex">Sex</Label>
-                    <Select
-                      value={profileForm.watch("sex")}
-                      onValueChange={(value: "male" | "female") =>
-                        profileForm.setValue("sex", value)
-                      }
-                      disabled
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selectează sexul" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="male">Masculin</SelectItem>
-                        <SelectItem value="female">Feminin</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  {!isDoctor && (
+                    <>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="cnp">CNP</Label>
+                          <Input {...profileForm.register("cnp")} disabled />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="sex">Sex</Label>
+                          <Select
+                            value={profileForm.watch("sex")}
+                            onValueChange={(value: "male" | "female") =>
+                              profileForm.setValue("sex", value)
+                            }
+                            disabled
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selectează sexul" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="male">Masculin</SelectItem>
+                              <SelectItem value="female">Feminin</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </>
+                  )}
 
                   <Button type="submit" disabled={isLoading} className="w-full">
                     {isLoading ? "Se salvează..." : "Salvează Modificările"}
@@ -535,17 +600,21 @@ const Profile = () => {
                         )}
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="lastUpdated">Ultima actualizare</Label>
+                        <Label htmlFor="age">Vârstă</Label>
                         <Input
-                          value={
-                            medicalRecord?.lastUpdated
-                              ? new Date(
-                                  medicalRecord.lastUpdated
-                                ).toLocaleDateString()
-                              : "N/A"
-                          }
-                          disabled
+                          type="number"
+                          {...editableMedicalRecordForm.register("age", {
+                            valueAsNumber: true,
+                          })}
                         />
+                        {editableMedicalRecordForm.formState.errors.age && (
+                          <p className="text-sm text-red-500">
+                            {
+                              editableMedicalRecordForm.formState.errors.age
+                                .message
+                            }
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -593,6 +662,16 @@ const Profile = () => {
                         value={medicalRecord?.observations || "N/A"}
                         disabled
                       />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="lastUpdated">
+                        Ultima actualizare:{" "}
+                        {medicalRecord?.lastUpdated
+                          ? new Date(
+                              medicalRecord.lastUpdated
+                            ).toLocaleDateString()
+                          : "N/A"}
+                      </Label>
                     </div>
 
                     <Button
@@ -665,9 +744,10 @@ const Profile = () => {
                                 </Button>
                                 <Button
                                   variant="destructive"
-                                  onClick={() =>
-                                    handleDeleteFile(file.filename)
-                                  }
+                                  onClick={() => {
+                                    setFileToDelete(file.filename);
+                                    setShowDeleteConfirm(true);
+                                  }}
                                 >
                                   <Trash2 className="h-4 w-4 mr-2" />
                                   Șterge
@@ -684,6 +764,74 @@ const Profile = () => {
             </TabsContent>
           )}
         </Tabs>
+        <Dialog open={showProfileConfirm} onOpenChange={setShowProfileConfirm}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Confirmă salvarea</DialogTitle>
+              <DialogDescription>
+                Ești sigur că dorești să salvezi modificările aduse profilului
+                tău?
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setShowProfileConfirm(false)}
+                disabled={isLoading}
+              >
+                Anulează
+              </Button>
+              <Button onClick={confirmProfileSubmit} disabled={isLoading}>
+                {isLoading ? "Se salvează..." : "Confirmă"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <Dialog open={showMedicalConfirm} onOpenChange={setShowMedicalConfirm}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Confirmare modificare</DialogTitle>
+              <DialogDescription>
+                Ești sigur că dorești să salvezi modificările aduse fișei
+                medicale?
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setShowMedicalConfirm(false)}
+                disabled={isLoading}
+              >
+                Anulează
+              </Button>
+              <Button onClick={confirmMedicalSubmit} disabled={isLoading}>
+                {isLoading ? "Se salvează..." : "Confirmă"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Confirmă ștergerea</DialogTitle>
+              <DialogDescription>
+                Sigur vrei să ștergi fișierul <strong>{fileToDelete}</strong>?
+                Această acțiune este ireversibilă.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setShowDeleteConfirm(false)}
+              >
+                Anulează
+              </Button>
+              <Button variant="destructive" onClick={confirmDeleteFile}>
+                Șterge
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

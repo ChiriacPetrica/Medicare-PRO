@@ -6,7 +6,7 @@ import { Appointment, appointmentService } from "../../services/appointment";
 import { medicalRecordService } from "../../services/medicalRecord";
 import { format } from "date-fns";
 import { ro } from "date-fns/locale";
-import { Calendar, Clock, User, Check, X, FileText } from "lucide-react";
+import { Calendar, Clock, User, FileText } from "lucide-react";
 import { MedicalRecord } from "../../services/user";
 import { MedicalRecordView } from "../medical/MedicalRecordView";
 
@@ -35,21 +35,6 @@ const DoctorAppointmentList: React.FC = () => {
     fetchAppointments();
   }, []);
 
-  const handleAppointmentAction = async (
-    appointmentId: string,
-    action: "accept" | "reject"
-  ) => {
-    try {
-      await appointmentService.updateAppointmentStatus(appointmentId, action);
-      // Refresh appointments list
-      const updatedAppointments =
-        await appointmentService.getDoctorAppointments();
-      setAppointments(updatedAppointments);
-    } catch (error) {
-      console.error("Error updating appointment:", error);
-    }
-  };
-
   const handleViewMedicalRecord = async (
     appointmentId: string,
     patientId: string
@@ -73,10 +58,8 @@ const DoctorAppointmentList: React.FC = () => {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "în așteptare":
-        return <Badge variant="secondary">În așteptare</Badge>;
-      case "acceptată":
-        return <Badge variant="default">Acceptată</Badge>;
+      case "confirmată":
+        return <Badge variant="default">Confirmată</Badge>;
       case "finalizată":
         return <Badge variant="success">Finalizată</Badge>;
       case "anulată":
@@ -161,31 +144,6 @@ const DoctorAppointmentList: React.FC = () => {
                   <FileText className="h-4 w-4" />
                   Vezi fișa medicală
                 </Button>
-                {appointment.status === "confirmată" && (
-                  <>
-                    <Button
-                      size="sm"
-                      className="flex items-center gap-2"
-                      onClick={() =>
-                        handleAppointmentAction(appointment._id, "accept")
-                      }
-                    >
-                      <Check className="h-4 w-4" />
-                      Acceptă
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      className="flex items-center gap-2"
-                      onClick={() =>
-                        handleAppointmentAction(appointment._id, "reject")
-                      }
-                    >
-                      <X className="h-4 w-4" />
-                      Respinge
-                    </Button>
-                  </>
-                )}
               </div>
               {selectedAppointment === appointment._id &&
                 medicalRecords[appointment.userId._id] && (

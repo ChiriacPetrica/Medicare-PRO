@@ -7,7 +7,6 @@ export interface User {
   firstName: string;
   lastName: string;
   role: "patient" | "doctor";
-  age: number;
   cnp: string;
   sex: "male" | "female";
   avatar: string;

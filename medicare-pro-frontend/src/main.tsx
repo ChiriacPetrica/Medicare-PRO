@@ -11,8 +11,10 @@ import Layout from "./components/layout/Layout";
 import ProtectedRoute from "./pages/ProtectedRoute";
 import NotFound from "./pages/404";
 import Unauthorized from "./pages/Unauthorized";
+import PatientPage from "./pages/PatientPage";
 import Profile from "./pages/Profile";
 import "./styles/globals.css";
+import Patients from "./pages/Patients";
 
 const App = () => {
   return (
@@ -32,6 +34,9 @@ const App = () => {
         >
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/appointments" element={<Appointments />} />
+          <Route path="/patients" element={<Patients />} />
+          <Route path="/patients/:userId" element={<PatientPage />} />
+
           <Route path="/profile" element={<Profile />} />
         </Route>
 

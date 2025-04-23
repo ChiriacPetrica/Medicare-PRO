@@ -34,12 +34,7 @@ const userSchema = new mongoose.Schema({
       message: "CNP trebuie sa aiba exact 13 cifre",
     },
   },
-  age: {
-    type: Number,
-    required: true,
-    min: [0, "Age cannot be negative"],
-    max: [150, "Age seems invalid"],
-  },
+
   sex: {
     type: String,
     required: true,

@@ -10,6 +10,51 @@ const {
   endOfMonth,
 } = require("date-fns");
 const { ro } = require("date-fns/locale");
+const mongoose = require("mongoose");
+const { GridFSBucket } = require("mongodb");
+
+const getMedicalRecordByUserId = async (req, res) => {
+  try {
+    if (!req.user || req.user.role !== "doctor") {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+
+    const { userId } = req.params;
+
+    const record = await MedicalRecord.findOne({ userId });
+    if (!record) {
+      return res.status(404).json({ message: "Medical record not found" });
+    }
+
+    res.json(record);
+  } catch (error) {
+    console.error("Error fetching medical record:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// GET uploaded files by userId (doctor only)
+const getFilesByUserId = async (req, res) => {
+  try {
+    if (!req.user || req.user.role !== "doctor") {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+
+    const { userId } = req.params;
+    const bucket = new GridFSBucket(mongoose.connection.db, {
+      bucketName: "medicalFiles",
+    });
+
+    const files = await bucket
+      .find({ "metadata.userId": new mongoose.Types.ObjectId(userId) })
+      .toArray();
+
+    res.json(files || []);
+  } catch (error) {
+    console.error("Error fetching files:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
 
 // Get dashboard statistics for a doctor
 const getDashboardStats = async (req, res) => {
@@ -157,4 +202,6 @@ const getDashboardStats = async (req, res) => {
 
 module.exports = {
   getDashboardStats,
+  getMedicalRecordByUserId,
+  getFilesByUserId,
 };

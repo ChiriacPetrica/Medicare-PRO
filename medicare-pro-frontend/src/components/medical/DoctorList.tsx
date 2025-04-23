@@ -91,18 +91,13 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
         endTime: endTime.toISOString(),
       });
 
-      // Immediately remove the selected time from available slots
-      setAvailableSlots((prevSlots) =>
-        prevSlots.filter((slot) => slot !== selectedTime)
-      );
+      // 👉 Forcează actualizarea sloturilor disponibile
+      const updatedDate = new Date(selectedDate);
+      setSelectedDate(updatedDate);
+      await handleDateSelect(updatedDate);
 
-      // Notify parent component about the new appointment
       onAppointmentCreated?.();
-
-      // Show success message
       successToast("Programarea a fost creată cu succes!");
-
-      // Close the confirmation dialog
       setShowConfirmation(false);
       setSelectedTime(null);
     } catch (error) {
@@ -192,20 +187,34 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
             </div>
 
             {selectedDate && (
-              <div className="w-1/2">
-                <h4 className="text-lg font-medium mb-2">Selectează ora</h4>
-                <div className="grid grid-cols-4 gap-2">
-                  {availableSlots.map((time) => (
-                    <Button
-                      key={time}
-                      variant="outline"
-                      className="h-12"
-                      onClick={() => handleAppointmentCreate(time)}
-                    >
-                      {time}
-                    </Button>
-                  ))}
-                </div>
+              <div
+                className={`w-1/2 ${
+                  availableSlots && availableSlots.length > 0
+                    ? ""
+                    : "place-content-center"
+                }`}
+              >
+                {availableSlots && availableSlots.length > 0 ? (
+                  <>
+                    <h4 className="text-lg font-medium mb-2">Selectează ora</h4>
+                    <div className="grid grid-cols-4 gap-2">
+                      {availableSlots.map((time) => (
+                        <Button
+                          key={time}
+                          variant="outline"
+                          className="h-12"
+                          onClick={() => handleAppointmentCreate(time)}
+                        >
+                          {time}
+                        </Button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <h1 className="text-red-500 text-lg font-semibold text-center mt-4">
+                    Nu mai sunt locuri libere pentru ziua selectată.
+                  </h1>
+                )}
               </div>
             )}
           </div>

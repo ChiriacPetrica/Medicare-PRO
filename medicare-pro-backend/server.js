@@ -42,7 +42,7 @@ conn.once("open", () => {
 app.use("/api/auth", require("./src/routes/auth"));
 app.use("/api/user", require("./src/routes/user"));
 app.use("/api/appointments", require("./src/routes/appointmentRoutes"));
-app.use("/api/doctor/dashboard", require("./src/routes/doctorDashboard"));
+app.use("/api/doctor", require("./src/routes/doctorDashboard"));
 
 // Basic route
 app.get("/", (req, res) => {

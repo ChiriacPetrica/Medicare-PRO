@@ -2,6 +2,7 @@ const Appointment = require("../models/Appointment");
 const User = require("../models/User");
 const MedicalRecord = require("../models/MedicalRecord");
 const { addMinutes, startOfDay, endOfDay, parseISO } = require("date-fns");
+const { toZonedTime } = require("date-fns-tz");
 
 // Get all doctors
 const getDoctors = async (req, res) => {
@@ -13,8 +14,8 @@ const getDoctors = async (req, res) => {
     res.status(500).json({ message: "Error fetching doctors" });
   }
 };
+const { isToday } = require("date-fns");
 
-// Get available time slots for a doctor on a specific date
 const getAvailableSlots = async (req, res) => {
   try {
     const { doctorId } = req.params;
@@ -25,34 +26,43 @@ const getAvailableSlots = async (req, res) => {
     }
 
     const selectedDate = parseISO(date);
+    const timeZone = "Europe/Bucharest";
+    const nowInRO = toZonedTime(new Date(), timeZone);
+
     const startOfSelectedDay = startOfDay(selectedDate);
     const endOfSelectedDay = endOfDay(selectedDate);
 
-    // Get all appointments for the doctor on the selected date
     const appointments = await Appointment.find({
       doctorId,
       startTime: { $gte: startOfSelectedDay, $lte: endOfSelectedDay },
-      status: "scheduled",
+      status: "confirmată",
     });
 
-    // Generate all possible 30-minute slots from 9:00 to 17:00
+    const normalizedAppointments = appointments.map((appt) => ({
+      ...appt.toObject(),
+      startTime: new Date(new Date(appt.startTime).setSeconds(0, 0)),
+      endTime: new Date(new Date(appt.endTime).setSeconds(0, 0)),
+    }));
+
     const slots = [];
     const startHour = 9;
     const endHour = 17;
-    const slotDuration = 30; // minutes
+    const slotDuration = 30;
 
     for (let hour = startHour; hour < endHour; hour++) {
       for (let minute = 0; minute < 60; minute += slotDuration) {
-        const startTime = new Date(selectedDate);
-        startTime.setHours(hour, minute, 0, 0);
+        const slotTimeRO = new Date(selectedDate);
+        slotTimeRO.setHours(hour, minute, 0, 0);
+
+        // ✅ Omitem sloturile din trecut dacă e ziua curentă
+        if (isToday(selectedDate) && slotTimeRO <= nowInRO) continue;
+
+        const startTime = slotTimeRO;
         const endTime = addMinutes(startTime, slotDuration);
 
-        // Check if the slot is available (not booked)
-        const isBooked = appointments.some(
+        const isBooked = normalizedAppointments.some(
           (appointment) =>
-            (startTime >= appointment.startTime &&
-              startTime < appointment.endTime) ||
-            (endTime > appointment.startTime && endTime <= appointment.endTime)
+            startTime < appointment.endTime && endTime > appointment.startTime
         );
 
         slots.push({
@@ -65,6 +75,7 @@ const getAvailableSlots = async (req, res) => {
       }
     }
 
+    res.set("Cache-Control", "no-store");
     res.json(slots);
   } catch (error) {
     console.error("Error fetching available slots:", error);
@@ -198,35 +209,27 @@ const getDoctorAppointments = async (req, res) => {
 // Update appointment status
 const updateAppointmentStatus = async (req, res) => {
   try {
-    // Check if user is authenticated and is a doctor
-    if (!req.user || req.user.role !== "doctor") {
-      return res
-        .status(403)
-        .json({ message: "Not authorized. Doctor access required." });
-    }
-
     const { id } = req.params;
     const { action } = req.body;
 
-    // Verify the appointment belongs to the logged-in doctor
     const appointment = await Appointment.findById(id);
     if (!appointment) {
       return res.status(404).json({ message: "Appointment not found" });
     }
 
-    if (appointment.doctorId.toString() !== req.user.id) {
-      return res
-        .status(403)
-        .json({ message: "Not authorized to update this appointment" });
-    }
+    // Doar pacientul poate anula programarea sa
+    if (req.user.role === "patient") {
+      if (appointment.userId.toString() !== req.user.id) {
+        return res.status(403).json({ message: "Not authorized as patient" });
+      }
 
-    // Update status based on action
-    if (action === "accept") {
-      appointment.status = "acceptată";
-    } else if (action === "reject") {
-      appointment.status = "anulată";
+      if (action === "cancel") {
+        appointment.status = "anulată";
+      } else {
+        return res.status(400).json({ message: "Invalid action for patient" });
+      }
     } else {
-      return res.status(400).json({ message: "Invalid action" });
+      return res.status(403).json({ message: "Unauthorized role" });
     }
 
     await appointment.save();
