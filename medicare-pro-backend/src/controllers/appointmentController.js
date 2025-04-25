@@ -209,34 +209,34 @@ const getDoctorAppointments = async (req, res) => {
 // Update appointment status
 const updateAppointmentStatus = async (req, res) => {
   try {
-    const { id } = req.params;
-    const { action } = req.body;
+    const { action, medication } = req.body;
+    const appointment = await Appointment.findById(req.params.id);
+    if (!appointment) return res.status(404).json({ message: "Not found" });
 
-    const appointment = await Appointment.findById(id);
-    if (!appointment) {
-      return res.status(404).json({ message: "Appointment not found" });
-    }
+    if (action === "cancel") {
+      appointment.status = "anulată";
+    } else if (action === "finalize") {
+      appointment.status = "finalizată";
+      if (medication) {
+        appointment.medication = medication;
 
-    // Doar pacientul poate anula programarea sa
-    if (req.user.role === "patient") {
-      if (appointment.userId.toString() !== req.user.id) {
-        return res.status(403).json({ message: "Not authorized as patient" });
+        // 🆕 Adaugă medicamentul și în fișa medicală
+        const medicalRecord = await MedicalRecord.findOne({
+          userId: appointment.userId,
+        });
+        if (medicalRecord) {
+          medicalRecord.medications.push(medication.name); // doar numele medicamentului
+          medicalRecord.lastUpdated = new Date();
+          await medicalRecord.save();
+        }
       }
-
-      if (action === "cancel") {
-        appointment.status = "anulată";
-      } else {
-        return res.status(400).json({ message: "Invalid action for patient" });
-      }
-    } else {
-      return res.status(403).json({ message: "Unauthorized role" });
     }
 
     await appointment.save();
     res.json(appointment);
-  } catch (error) {
-    console.error("Error updating appointment status:", error);
-    res.status(500).json({ message: "Error updating appointment status" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
   }
 };
 

@@ -101,6 +101,10 @@ const Navbar = () => {
                 <Calendar className="mr-2 h-4 w-4" />
                 Programări
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate("/patients")}>
+                <Users className="mr-2 h-4 w-4" />
+                Pacienți
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => navigate("/profile")}>
                 <User className="mr-2 h-4 w-4" />
                 Profil

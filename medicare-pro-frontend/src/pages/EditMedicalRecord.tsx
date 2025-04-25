@@ -113,16 +113,20 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
     if (!pendingData) return;
     setIsLoading(true);
     try {
+      const parseField = (field: string) =>
+        field
+          .split(",")
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0); // doar valori ne-goale
+
       await axios.put(
         `http://localhost:5000/api/user/medical-record/${userId}`,
         {
           ...pendingData,
-          allergies: pendingData.allergies.split(",").map((s) => s.trim()),
-          chronicConditions: pendingData.chronicConditions
-            .split(",")
-            .map((s) => s.trim()),
-          surgeries: pendingData.surgeries.split(",").map((s) => s.trim()),
-          medications: pendingData.medications.split(",").map((s) => s.trim()),
+          allergies: parseField(pendingData.allergies),
+          chronicConditions: parseField(pendingData.chronicConditions),
+          surgeries: parseField(pendingData.surgeries),
+          medications: parseField(pendingData.medications),
         },
         {
           headers: { Authorization: `Bearer ${token}` },
