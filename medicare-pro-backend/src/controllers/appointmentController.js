@@ -2,7 +2,7 @@ const Appointment = require("../models/Appointment");
 const User = require("../models/User");
 const MedicalRecord = require("../models/MedicalRecord");
 const { addMinutes, startOfDay, endOfDay, parseISO } = require("date-fns");
-const { toZonedTime } = require("date-fns-tz");
+const { toZonedTime, zonedTimeToUtc } = require("date-fns-tz");
 
 // Get all doctors
 const getDoctors = async (req, res) => {
@@ -51,13 +51,16 @@ const getAvailableSlots = async (req, res) => {
 
     for (let hour = startHour; hour < endHour; hour++) {
       for (let minute = 0; minute < 60; minute += slotDuration) {
-        const slotTimeRO = new Date(selectedDate);
-        slotTimeRO.setHours(hour, minute, 0, 0);
+        const localTimeString = `${date} ${String(hour).padStart(
+          2,
+          "0"
+        )}:${String(minute).padStart(2, "0")}:00`;
+        const slotTime = zonedTimeToUtc(localTimeString, "Europe/Bucharest");
 
         // ✅ Omitem sloturile din trecut dacă e ziua curentă
-        if (isToday(selectedDate) && slotTimeRO <= nowInRO) continue;
+        if (isToday(selectedDate) && slotTime <= nowInRO) continue;
 
-        const startTime = slotTimeRO;
+        const startTime = slotTime;
         const endTime = addMinutes(startTime, slotDuration);
 
         const isBooked = normalizedAppointments.some(
