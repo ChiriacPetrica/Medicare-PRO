@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { api } from "../lib/api";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -96,6 +96,8 @@ interface MedicalRecordFormData {
 
 const Profile = () => {
   const { user, updateUser } = useAuth();
+  console.log("user in component:", user);
+
   const [isLoading, setIsLoading] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
   const [medicalFiles, setMedicalFiles] = useState<
@@ -107,17 +109,37 @@ const Profile = () => {
 
   const profileForm = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
-    defaultValues: {
-      _id: user?._id || "",
-      firstName: user?.firstName || "",
-      lastName: user?.lastName || "",
-      email: user?.email || "",
-      role: user?.role || "",
-      cnp: user?.cnp || "",
-      avatar: user?.avatar || "",
-      sex: user?.sex || "male",
-    },
   });
+
+  useEffect(() => {
+    const loadFullProfile = async () => {
+      try {
+        const fullUser = await userService.getProfile();
+        updateUser(fullUser); // actualizează contextul global
+      } catch (err) {
+        console.error("Error loading full user profile:", err);
+      }
+    };
+
+    if (!user?.cnp) {
+      loadFullProfile();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user?._id && user?.cnp) {
+      profileForm.reset({
+        _id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role,
+        cnp: user.cnp,
+        avatar: user.avatar ?? "",
+        sex: user.sex ?? "male",
+      });
+    }
+  }, [user?.cnp]);
 
   const editableMedicalRecordForm = useForm<EditableMedicalRecordFormData>({
     resolver: zodResolver(editableMedicalRecordSchema),
