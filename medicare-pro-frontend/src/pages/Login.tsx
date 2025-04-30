@@ -89,7 +89,19 @@ export default function Login() {
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-gray-900">Parolă</FormLabel>
+                        <div className="flex justify-between">
+                          <FormLabel className="text-gray-900">
+                            Parolă
+                          </FormLabel>
+                          <FormLabel className="text-gray-900">
+                            <a
+                              href="#"
+                              className="font-semibold text-primary hover:text-primary/80 transition-colors"
+                            >
+                              Ai uitat parola?
+                            </a>
+                          </FormLabel>
+                        </div>
                         <FormControl>
                           <div className="relative">
                             <Input

@@ -15,8 +15,10 @@ const PatientDashboard: React.FC = () => {
   const [upcomingAppointments, setUpcomingAppointments] = useState(0);
   const [pastAppointments, setPastAppointments] = useState<number>(0);
   const [medicationsCount, setMedicationsCount] = useState<number>(0);
+  const [loading, setLoading] = useState(false);
 
   const fetchMedicalRecord = useCallback(async () => {
+    setLoading(true);
     try {
       const token = localStorage.getItem("token");
 
@@ -39,6 +41,8 @@ const PatientDashboard: React.FC = () => {
     } catch (error) {
       console.error("Error fetching medical record:", error);
       errorToast("Eroare la încărcarea fișei medicale");
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -49,6 +53,7 @@ const PatientDashboard: React.FC = () => {
   const [hasUpcoming24h, setHasUpcoming24h] = useState(false);
 
   const fetchAppointments = useCallback(async () => {
+    setLoading(true);
     try {
       const appointments = await appointmentService.getPatientAppointments();
       const now = new Date();
@@ -87,16 +92,25 @@ const PatientDashboard: React.FC = () => {
     } catch (error) {
       console.error("Error fetching appointments:", error);
       errorToast("Eroare la încărcarea programărilor");
+    } finally {
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     fetchAppointments();
   }, [fetchAppointments]);
-  // sau de unde l-ai definit
 
   const { user } = useAuth();
   const [countdownText, setCountdownText] = useState<string | null>(null);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">

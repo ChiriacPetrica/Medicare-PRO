@@ -1,10 +1,10 @@
-import axios from "axios";
+import { api } from "../lib/api";
 
 export interface DashboardData {
-  appointments: {
+  programari: {
     today: number;
     total: number;
-    byDay: Array<{ name: string; appointments: number }>;
+    byDay: Array<{ name: string; programari: number }>;
   };
   patients: {
     total: number;
@@ -16,23 +16,21 @@ export interface DashboardData {
 
 // Mock data for development
 const mockDashboardData: DashboardData = {
-  appointments: {
+  programari: {
     today: 8,
-    total: 156,
+    total: 56,
     byDay: [
-      { name: "Luni", appointments: 4 },
-      { name: "Marți", appointments: 3 },
-      { name: "Miercuri", appointments: 5 },
-      { name: "Joi", appointments: 2 },
-      { name: "Vineri", appointments: 6 },
-      { name: "Sâmbătă", appointments: 1 },
-      { name: "Duminică", appointments: 0 },
+      { name: "Luni", programari: 4 },
+      { name: "Marți", programari: 3 },
+      { name: "Miercuri", programari: 5 },
+      { name: "Joi", programari: 2 },
+      { name: "Vineri", programari: 6 },
     ],
   },
   patients: {
-    total: 24,
+    total: 42,
     demographics: [
-      { name: "18-30", value: 25 },
+      { name: "18-30", value: 20 },
       { name: "31-45", value: 35 },
       { name: "46-60", value: 20 },
       { name: "60+", value: 20 },
@@ -57,17 +55,13 @@ const mockDashboardData: DashboardData = {
 export const getDashboardData = async (): Promise<DashboardData> => {
   try {
     // Try to fetch from API
-    const response = await axios.get(
-      `http://localhost:5000/api/doctor/dashboard/stats`,
-      {
-        withCredentials: true,
-      }
-    );
+    const response = await api.get(`/doctor/dashboard/stats`, {
+      withCredentials: true,
+    });
     return response.data;
   } catch (error) {
     console.error("Error fetching dashboard data:", error);
     console.log("Using mock data instead");
-    // Return mock data if API is not available
     return mockDashboardData;
   }
 };

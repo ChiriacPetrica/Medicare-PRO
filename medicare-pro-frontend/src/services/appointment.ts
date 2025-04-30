@@ -73,7 +73,7 @@ export const appointmentService = {
   ) {
     const response = await api.patch(`/appointments/${id}/status`, {
       action,
-      ...(medication && { medication }), // trimite doar dacă e prezent
+      ...(medication && { medication }),
     });
     return response.data;
   },

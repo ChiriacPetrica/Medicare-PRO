@@ -25,6 +25,7 @@ import {
 import { successToast, errorToast } from "../components/ui/custom-toast";
 import { Toaster } from "../components/ui/sonner";
 import { Loader } from "lucide-react";
+import { api } from "../lib/api";
 
 type BloodType = "O+" | "O-" | "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-";
 
@@ -55,7 +56,6 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
   const [pendingData, setPendingData] = useState<MedicalRecordData | null>(
     null
   );
-  const token = localStorage.getItem("token");
 
   const form = useForm({
     resolver: zodResolver(medicalRecordSchema),
@@ -76,13 +76,7 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const recordRes = await axios.get(
-          `http://localhost:5000/api/doctor/medical-record/${userId}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
-
+        const recordRes = await api.get(`/doctor/medical-record/${userId}`);
         form.reset({
           bloodType: recordRes.data.bloodType,
           age: recordRes.data.age,
@@ -102,7 +96,7 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
     };
 
     if (userId) fetchData();
-  }, [userId, token, form]);
+  }, [userId, form]);
 
   const onSubmit: SubmitHandler<any> = (data) => {
     setPendingData(data);
@@ -117,24 +111,19 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
         field
           .split(",")
           .map((s) => s.trim())
-          .filter((s) => s.length > 0); // doar valori ne-goale
+          .filter((s) => s.length > 0);
 
-      await axios.put(
-        `http://localhost:5000/api/user/medical-record/${userId}`,
-        {
-          ...pendingData,
-          allergies: parseField(pendingData.allergies),
-          chronicConditions: parseField(pendingData.chronicConditions),
-          surgeries: parseField(pendingData.surgeries),
-          medications: parseField(pendingData.medications),
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      await api.put(`/user/medical-record/${userId}`, {
+        ...pendingData,
+        allergies: parseField(pendingData.allergies),
+        chronicConditions: parseField(pendingData.chronicConditions),
+        surgeries: parseField(pendingData.surgeries),
+        medications: parseField(pendingData.medications),
+      });
 
       successToast("Fișa medicală a fost salvată cu succes!");
-    } catch (err) {
+    } catch (error) {
+      console.error("Eroare la salvarea fișei medicale:", error);
       errorToast("Eroare la salvarea fișei medicale");
     } finally {
       setIsLoading(false);

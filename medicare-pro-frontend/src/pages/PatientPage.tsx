@@ -10,29 +10,27 @@ import EditMedicalRecord from "../pages/EditMedicalRecord";
 import PatientDocuments from "../pages/PatientDocuments";
 import { Toaster } from "../components/ui/sonner";
 import { FileArchive, FileText, ArrowLeft } from "lucide-react";
+import { api } from "../lib/api";
+import { User } from "../services/auth";
 
 const PatientPage = () => {
   const { userId } = useParams();
   const navigate = useNavigate();
 
   const [patientName, setPatientName] = useState("");
-  const token = localStorage.getItem("token");
 
   useEffect(() => {
     const fetchPatient = async () => {
       try {
-        const res = await fetch(`http://localhost:5000/api/user/${userId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        setPatientName(`${data.firstName} ${data.lastName}`);
+        const res = await api.get<User>(`/user/${userId}`);
+        setPatientName(`${res.data.firstName} ${res.data.lastName}`);
       } catch (err) {
         console.error("Eroare la încărcarea numelui pacientului:", err);
       }
     };
 
     if (userId) fetchPatient();
-  }, [userId, token]);
+  }, [userId]);
 
   return (
     <div className="max-w-5xl mx-auto p-6">

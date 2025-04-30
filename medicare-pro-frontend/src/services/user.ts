@@ -18,7 +18,7 @@ export interface MedicalRecord {
 
 export const userService = {
   async getUserById(userId: string): Promise<User> {
-    const response = await api.get(`/user/${userId}`);
+    const response = await api.get<User>(`/user/${userId}`);
     return response.data;
   },
 

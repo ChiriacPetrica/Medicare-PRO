@@ -1,28 +1,24 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import { Eye, Loader } from "lucide-react";
 import { errorToast } from "../components/ui/custom-toast";
+import { api } from "../lib/api";
 
 const PatientDocuments = ({ userId }: { userId: string }) => {
   const [files, setFiles] = useState<
     Array<{ filename: string; uploadDate: string }>
   >([]);
   const [loadingFile, setLoadingFile] = useState<string | null>(null);
-  const token = localStorage.getItem("token");
   const [loadingInitialData, setLoadingInitialData] = useState(true);
   useEffect(() => {
     const fetchFiles = async () => {
       try {
-        const res = await axios.get(
-          `http://localhost:5000/api/doctor/documents/${userId}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
+        const res = await api.get(`/doctor/documents/${userId}`);
+
         setFiles(res.data || []);
       } catch (error) {
+        console.error("Eroare la încărcarea fișierelor pacientului:", error);
         errorToast("Eroare la încărcarea fișierelor pacientului");
       } finally {
         setLoadingInitialData(false);
@@ -32,19 +28,21 @@ const PatientDocuments = ({ userId }: { userId: string }) => {
   }, [userId]);
 
   const handleOpenFile = async (filename: string) => {
-    const url = `http://localhost:5000/api/doctor/medical-record/download/${filename}`;
     setLoadingFile(filename);
 
     try {
-      const response = await axios.get(url, {
-        headers: { Authorization: `Bearer ${token}` },
-        responseType: "blob",
-      });
+      const response = await api.get(
+        `/doctor/medical-record/download/${filename}`,
+        {
+          responseType: "blob",
+        }
+      );
 
       const blob = new Blob([response.data]);
       const blobUrl = window.URL.createObjectURL(blob);
       window.open(blobUrl, "_blank");
     } catch (error) {
+      console.error("Eroare la deschiderea fișierului:", error);
       errorToast("Eroare la deschiderea fișierului");
     } finally {
       setLoadingFile(null);

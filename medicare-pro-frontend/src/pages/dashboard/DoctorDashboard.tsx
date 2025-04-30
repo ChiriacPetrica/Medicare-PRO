@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card";
-import { Calendar, Users, FileText, Stethoscope } from "lucide-react";
+import { Calendar, Users, Stethoscope } from "lucide-react";
 import {
   getDashboardData,
   DashboardData,
@@ -24,8 +24,6 @@ import {
   PieChart,
   Pie,
   Cell,
-  LineChart,
-  Line,
 } from "recharts";
 
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#8884d8"];
@@ -64,8 +62,8 @@ const DoctorDashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background p-4 flex items-center justify-center">
-        <p className="text-lg">Se încarcă datele...</p>
+      <div className="flex justify-center items-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
       </div>
     );
   }
@@ -88,7 +86,7 @@ const DoctorDashboard = () => {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-8">
           <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-foreground">
@@ -98,7 +96,7 @@ const DoctorDashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-primary">
-                {dashboardData?.appointments.today || 0}
+                {dashboardData?.programari.today || 0}
               </div>
               <p className="text-xs text-muted-foreground">Programări astăzi</p>
             </CardContent>
@@ -122,41 +120,22 @@ const DoctorDashboard = () => {
           <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-foreground">
-                Consultanțe
+                Consultații
               </CardTitle>
               <Stethoscope className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-primary">
-                {dashboardData?.appointments.total || 0}
+                {dashboardData?.programari.total || 0}
               </div>
               <p className="text-xs text-muted-foreground">
-                Consultanțe luna aceasta
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-foreground">
-                Rapoarte
-              </CardTitle>
-              <FileText className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">
-                {dashboardData?.prescriptions.length || 0}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Rapoarte de analiză
+                Consultații luna aceasta
               </p>
             </CardContent>
           </Card>
         </div>
 
-        {/* Charts */}
-        <div className="grid gap-6 md:grid-cols-2">
-          {/* Appointments by Day */}
+        <div className="mb-8">
           <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20">
             <CardHeader>
               <CardTitle>Programări pe Zile</CardTitle>
@@ -164,18 +143,23 @@ const DoctorDashboard = () => {
             <CardContent>
               <div className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={dashboardData?.appointments.byDay || []}>
+                  <BarChart data={dashboardData?.programari.byDay || []}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="name" />
                     <YAxis />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="appointments" fill="#8884d8" />
+                    <Bar dataKey="programari" fill="#8884d8" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Charts */}
+        <div className="grid gap-6 md:grid-cols-2">
+          {/* Appointments by Day */}
 
           {/* Patient Demographics */}
           <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20">
@@ -246,32 +230,6 @@ const DoctorDashboard = () => {
                     <Tooltip />
                     <Legend />
                   </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Medication Prescriptions */}
-          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20">
-            <CardHeader>
-              <CardTitle>Prescripții Medicale</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={dashboardData?.prescriptions || []}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Line
-                      type="monotone"
-                      dataKey="prescriptions"
-                      stroke="#8884d8"
-                      activeDot={{ r: 8 }}
-                    />
-                  </LineChart>
                 </ResponsiveContainer>
               </div>
             </CardContent>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { api } from "../lib/api";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -38,7 +39,6 @@ import {
   Trash2,
   User,
 } from "lucide-react";
-import axios from "axios";
 import { errorToast, successToast } from "../components/ui/custom-toast";
 
 const profileSchema = z.object({
@@ -133,18 +133,10 @@ const Profile = () => {
       observations: "",
     },
   });
-  const token = localStorage.getItem("token");
   useEffect(() => {
     const loadMedicalRecord = async () => {
       try {
-        const response = await axios.get(
-          "http://localhost:5000/api/user/medical-record",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await api.get("/user/medical-record");
 
         if (response.data) {
           setMedicalRecord(response.data);
@@ -174,14 +166,7 @@ const Profile = () => {
 
   const loadMedicalFiles = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:5000/api/user/medical-record/files",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await api.get("/user/medical-record/files");
       setMedicalFiles(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error("Error loading medical files:", error);
@@ -210,6 +195,7 @@ const Profile = () => {
 
       successToast("Profilul a fost actualizat cu succes!");
     } catch (err) {
+      console.error("Error updating profile:", err);
       errorToast("A apărut o eroare la actualizarea profilului");
     } finally {
       setIsLoading(false);
@@ -227,17 +213,10 @@ const Profile = () => {
     if (!pendingMedicalData) return;
     setIsLoading(true);
     try {
-      await axios.put(
-        "http://localhost:5000/api/user/medical-record",
-        pendingMedicalData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      await api.put("/user/medical-record", pendingMedicalData);
       successToast("Datele medicale au fost actualizate cu succes!");
     } catch (err) {
+      console.error("Error updating medical record:", err);
       errorToast("A apărut o eroare la actualizarea datelor medicale");
     } finally {
       setIsLoading(false);
@@ -250,15 +229,9 @@ const Profile = () => {
   const handleDownloadPDF = async () => {
     setLoadingPDF(true);
     try {
-      const response = await axios.get(
-        "http://localhost:5000/api/user/medical-record/pdf",
-        {
-          responseType: "blob",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await api.get("/user/medical-record/pdf", {
+        responseType: "blob",
+      });
 
       const blob = new Blob([response.data], { type: "application/pdf" });
       const url = window.URL.createObjectURL(blob);
@@ -288,16 +261,11 @@ const Profile = () => {
       const formData = new FormData();
       formData.append("file", files[0]);
 
-      const response = await axios.post(
-        "http://localhost:5000/api/user/medical-record/pdf",
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
+      const response = await api.post("/user/medical-record/pdf", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
 
       setMedicalFiles((prev) => [
         ...prev,
@@ -319,12 +287,9 @@ const Profile = () => {
 
   const handleDownloadFile = async (filename: string) => {
     try {
-      const response = await axios.get(
-        `http://localhost:5000/api/user/medical-record/download/${filename}`,
+      const response = await api.get(
+        `/user/medical-record/download/${filename}`,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
           responseType: "blob",
         }
       );
@@ -345,19 +310,14 @@ const Profile = () => {
   const confirmDeleteFile = async () => {
     if (!fileToDelete) return;
     try {
-      await axios.delete(
-        `http://localhost:5000/api/user/medical-record/${fileToDelete}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      await api.delete(`/user/medical-record/${fileToDelete}`);
+
       setMedicalFiles((prev) =>
         prev.filter((file) => file.filename !== fileToDelete)
       );
       successToast("Fișier șters cu succes!");
     } catch (error) {
+      console.error(error);
       errorToast("Eroare la ștergerea fișierului");
     } finally {
       setShowDeleteConfirm(false);

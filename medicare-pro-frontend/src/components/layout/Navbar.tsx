@@ -33,7 +33,6 @@ const Navbar = () => {
   return (
     <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex h-16 items-center px-4 justify-between">
-        {/* Logo + Title */}
         <div
           className="flex items-center gap-2 cursor-pointer"
           onClick={() => navigate("/dashboard")}
@@ -42,7 +41,6 @@ const Navbar = () => {
           <span className="font-semibold text-lg">Medicare PRO</span>
         </div>
 
-        {/* Desktop Menu */}
         <div className="hidden md:flex items-center justify-center gap-2">
           <Button
             variant={location.pathname === "/dashboard" ? "default" : "ghost"}
@@ -83,7 +81,6 @@ const Navbar = () => {
           </Button>
         </div>
 
-        {/* Mobile Menu */}
         <div className="md:hidden flex items-center">
           <DropdownMenu>
             <ModeToggle />
@@ -119,8 +116,6 @@ const Navbar = () => {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-
-        {/* Right Zone */}
 
         <div className="hidden md:flex items-center gap-4">
           <ModeToggle />
