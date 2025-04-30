@@ -117,7 +117,7 @@ const PatientDashboard: React.FC = () => {
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-foreground">
-            Bun venit, {user.firstName} {user.lastName}!
+            Bun venit, {user?.firstName} {user?.lastName}!
           </h1>
           <p className="text-muted-foreground mt-2">
             Aici poți vedea un rezumat al activității tale medicale

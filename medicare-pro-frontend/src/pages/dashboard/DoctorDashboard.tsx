@@ -183,7 +183,7 @@ const DoctorDashboard = () => {
                       dataKey="value"
                     >
                       {(dashboardData?.patients.demographics || []).map(
-                        (entry, index) => (
+                        (_, index) => (
                           <Cell
                             key={`cell-${index}`}
                             fill={COLORS[index % COLORS.length]}
@@ -220,7 +220,7 @@ const DoctorDashboard = () => {
                       fill="#8884d8"
                       dataKey="value"
                     >
-                      {(dashboardData?.conditions || []).map((entry, index) => (
+                      {(dashboardData?.conditions || []).map((_, index) => (
                         <Cell
                           key={`cell-${index}`}
                           fill={COLORS[index % COLORS.length]}
