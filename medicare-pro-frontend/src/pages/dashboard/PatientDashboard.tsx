@@ -9,7 +9,7 @@ import { Calendar, Stethoscope, FileText, AlertCircle } from "lucide-react";
 import { appointmentService } from "../../services/appointment";
 import { errorToast } from "../../components/ui/custom-toast";
 import { useAuth } from "../../context/AuthContext";
-import { api } from "@/src/lib/api";
+import { api } from "../../lib/api";
 
 const PatientDashboard: React.FC = () => {
   const [upcomingAppointments, setUpcomingAppointments] = useState(0);
