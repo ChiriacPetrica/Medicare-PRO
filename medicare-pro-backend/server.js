@@ -18,8 +18,10 @@ app.use(
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
+    optionsSuccessStatus: 200, // <-- pentru browserul care face preflight
   })
 );
+
 app.use(express.json());
 
 // MongoDB Connection
@@ -37,6 +39,7 @@ conn.once("open", () => {
   gfs.collection("medicalRecords");
   console.log("GridFS initialized");
 });
+app.options("*", cors());
 
 // Routes
 app.use("/api/auth", require("./src/routes/auth"));
