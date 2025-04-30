@@ -17,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "../ui/dialog";
 
 const DoctorAppointmentList: React.FC = () => {
@@ -266,40 +267,39 @@ const DoctorAppointmentList: React.FC = () => {
                   </Button>
                 </div>
               )}
-              <Dialog
-                open={finalizeDialogOpen}
-                onOpenChange={setFinalizeDialogOpen}
-              >
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Finalizezi această consultație?</DialogTitle>
-                  </DialogHeader>
-                  <p className="text-sm text-muted-foreground">
-                    Odată finalizată, programarea nu mai poate fi modificată.
-                  </p>
-                  <DialogFooter>
-                    <Button
-                      variant="ghost"
-                      onClick={() => setFinalizeDialogOpen(false)}
-                    >
-                      Anulează
-                    </Button>
-                    <Button
-                      onClick={() => {
-                        if (selectedFinalizeId)
-                          handleFinalize(selectedFinalizeId);
-                        setFinalizeDialogOpen(false);
-                      }}
-                    >
-                      Confirmă finalizarea
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
             </div>
           </CardContent>
         </Card>
       ))}
+      <Dialog open={finalizeDialogOpen} onOpenChange={setFinalizeDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Finalizezi această consultație?</DialogTitle>
+            <DialogDescription>
+              Odată finalizată, programarea nu mai poate fi modificată.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              onClick={() => setFinalizeDialogOpen(false)}
+            >
+              Anulează
+            </Button>
+            <Button
+              onClick={() => {
+                if (selectedFinalizeId) {
+                  handleFinalize(selectedFinalizeId);
+                }
+                setFinalizeDialogOpen(false);
+              }}
+            >
+              Confirmă finalizarea
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
