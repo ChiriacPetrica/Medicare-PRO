@@ -8,8 +8,8 @@ import {
 import { Calendar, Stethoscope, FileText, AlertCircle } from "lucide-react";
 import { appointmentService } from "../../services/appointment";
 import { errorToast } from "../../components/ui/custom-toast";
-import axios from "axios";
 import { useAuth } from "../../context/AuthContext";
+import { api } from "@/src/lib/api";
 
 const PatientDashboard: React.FC = () => {
   const [upcomingAppointments, setUpcomingAppointments] = useState(0);
@@ -20,16 +20,7 @@ const PatientDashboard: React.FC = () => {
   const fetchMedicalRecord = useCallback(async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem("token");
-
-      const response = await axios.get(
-        "http://localhost:5000/api/user/medical-record",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await api.get("/user/medical-record");
 
       const record = response.data;
 
