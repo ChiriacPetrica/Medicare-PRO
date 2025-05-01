@@ -1,17 +1,20 @@
 import { Outlet } from "react-router";
-import Navbar from "./Navbar";
-import Footer from "./Footer";
+import Sidebar from "./Sidebar";
+import Topbar from "./Topbar";
 
 const Layout = () => {
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
-      <Navbar />
+    <div className="h-screen w-screen flex overflow-hidden">
+      <aside className="hidden md:flex w-64 flex-col border-r bg-background">
+        <Sidebar />
+      </aside>
 
-      <main className="flex-1 overflow-y-auto">
-        <Outlet />
-      </main>
-
-      <Footer />
+      <div className="flex flex-col flex-1">
+        <Topbar />
+        <main className="flex-1 overflow-y-auto p-4">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 };

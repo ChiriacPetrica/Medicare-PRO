@@ -160,10 +160,10 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
             {selectedDoctor.lastName}
           </h3>
 
-          <div className="flex gap-4">
-            <div className="w-1/2">
+          <div className="md:flex gap-4">
+            <div className="w-full md:w-1/2">
               <h4 className="text-lg font-medium mb-2">Selectează data</h4>
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
                 {getNextWeekdays().map((date, i) => (
                   <Button
                     key={i}
@@ -188,7 +188,7 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
 
             {selectedDate && (
               <div
-                className={`w-1/2 ${
+                className={`w-full md:w-1/2 ${
                   availableSlots && availableSlots.length > 0
                     ? ""
                     : "place-content-center"
@@ -197,12 +197,12 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
                 {availableSlots && availableSlots.length > 0 ? (
                   <>
                     <h4 className="text-lg font-medium mb-2">Selectează ora</h4>
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
                       {availableSlots.map((time) => (
                         <Button
                           key={time}
                           variant="outline"
-                          className="h-12"
+                          className="h-12 text-md md:text-sm"
                           onClick={() => handleAppointmentCreate(time)}
                         >
                           {time}

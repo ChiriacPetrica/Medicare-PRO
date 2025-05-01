@@ -34,7 +34,7 @@ const Patients = () => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 h-screen overflow-y-auto">
+    <div className="container mx-auto px-4 py-8 h-screen">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-foreground">
@@ -51,7 +51,7 @@ const Patients = () => {
             <div
               key={patient._id}
               onClick={() => navigate(`${patient._id}`)}
-              className="cursor-pointer transition-all hover:shadow-lg rounded-xl border bg-card p-4 space-y-4"
+              className="cursor-pointer transition-all hover:border-primary/50 rounded-xl border bg-card p-4 py-8 space-y-4"
             >
               <h3 className="text-lg font-semibold">
                 {patient.firstName} {patient.lastName}

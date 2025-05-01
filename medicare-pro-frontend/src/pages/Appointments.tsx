@@ -16,7 +16,7 @@ const Appointments: React.FC = () => {
   const isDoctor = user?.role === "doctor";
 
   return (
-    <div className="container mx-auto px-4 py-8 h-screen overflow-y-auto">
+    <div className="container mx-auto px-4 py-8 h-screen">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-foreground">

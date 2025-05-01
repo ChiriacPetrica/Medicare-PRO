@@ -155,7 +155,7 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
                 onSubmit={form.handleSubmit(onSubmit)}
                 className="space-y-6"
               >
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Grupa de sânge</Label>
                     <Select
@@ -187,7 +187,7 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Varsta</Label>
                     <Input

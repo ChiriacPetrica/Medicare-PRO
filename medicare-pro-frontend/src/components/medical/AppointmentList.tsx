@@ -99,10 +99,10 @@ const AppointmentList: React.FC = () => {
       {appointments.map((appointment) => (
         <Card
           key={appointment._id}
-          className="hover:shadow-md transition-shadow"
+          className="hover:shadow-md transition-shadow duration-200 border-accent/20 hover:border-primary/50"
         >
           <CardHeader className="pb-2">
-            <div className="flex justify-between items-start">
+            <div className="flex justify-between items-center">
               <CardTitle className="text-lg">
                 Programare cu Dr. {appointment.doctorId.firstName}{" "}
                 {appointment.doctorId.lastName}

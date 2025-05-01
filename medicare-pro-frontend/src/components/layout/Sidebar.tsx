@@ -1,0 +1,77 @@
+import { Button } from "../ui/button";
+import { useNavigate, useLocation } from "react-router";
+import { Home, Calendar, Users, User, LogOut, Stethoscope } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+
+interface SidebarProps {
+  mobile?: boolean;
+}
+
+const Sidebar = ({ mobile }: SidebarProps) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user, logout } = useAuth();
+  const isDoctor = user?.role === "doctor";
+
+  const isActive = (path: string) =>
+    location.pathname.startsWith(path) ? "default" : "ghost";
+
+  return (
+    <div className={`flex flex-col h-full p-4 gap-2 ${mobile ? "pb-0" : ""}`}>
+      <div
+        className="flex items-center gap-2 mb-6 cursor-pointer"
+        onClick={() => navigate("/dashboard")}
+      >
+        <Stethoscope className="h-8 w-8 text-primary" />
+        <span className="font-semibold text-2xl">Medicare PRO</span>
+      </div>
+
+      <Button
+        variant={isActive("/dashboard")}
+        onClick={() => navigate("/dashboard")}
+        className="justify-start"
+      >
+        <Home className="h-4 w-4 mr-2" />
+        Acasă
+      </Button>
+      <Button
+        variant={isActive("/appointments")}
+        onClick={() => navigate("/appointments")}
+        className="justify-start"
+      >
+        <Calendar className="h-4 w-4 mr-2" />
+        Programări
+      </Button>
+      {isDoctor && (
+        <Button
+          variant={isActive("/patients")}
+          onClick={() => navigate("/patients")}
+          className="justify-start"
+        >
+          <Users className="h-4 w-4 mr-2" />
+          Pacienți
+        </Button>
+      )}
+      <Button
+        variant={isActive("/profile")}
+        onClick={() => navigate("/profile")}
+        className="justify-start"
+      >
+        <User className="h-4 w-4 mr-2" />
+        Profil
+      </Button>
+      <div className="mt-auto">
+        <Button
+          variant="destructive"
+          onClick={logout}
+          className="w-full justify-start"
+        >
+          <LogOut className="h-4 w-4 mr-2" />
+          Deconectare
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default Sidebar;

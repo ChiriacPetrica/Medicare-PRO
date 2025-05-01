@@ -96,7 +96,6 @@ interface MedicalRecordFormData {
 
 const Profile = () => {
   const { user, updateUser } = useAuth();
-  console.log("user in component:", user);
 
   const [isLoading, setIsLoading] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
@@ -124,10 +123,10 @@ const Profile = () => {
     if (!user?.cnp) {
       loadFullProfile();
     }
-  }, []);
+  }, [updateUser, user?.cnp]);
 
   useEffect(() => {
-    if (user?._id && user?.cnp) {
+    if (user?._id && user.cnp) {
       profileForm.reset({
         _id: user._id,
         firstName: user.firstName,
@@ -139,7 +138,7 @@ const Profile = () => {
         sex: user.sex ?? "male",
       });
     }
-  }, [user?.cnp]);
+  }, [user, profileForm]);
 
   const editableMedicalRecordForm = useForm<EditableMedicalRecordFormData>({
     resolver: zodResolver(editableMedicalRecordSchema),
@@ -355,9 +354,11 @@ const Profile = () => {
     useState<EditableMedicalRecordFormData | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [fileToDelete, setFileToDelete] = useState<string | null>(null);
-
+  if (!user?.cnp) {
+    return null;
+  }
   return (
-    <div className="h-screen bg-background overflow-y-auto">
+    <div className="h-screen bg-background">
       <div className="max-w-4xl mx-auto">
         <Toaster />
         <h1 className="text-3xl font-bold my-6 text-center">Profilul meu</h1>
@@ -501,7 +502,7 @@ const Profile = () => {
                     )}
                     className="space-y-4"
                   >
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="bloodType">Grupa de sânge</Label>
                         <Select
@@ -563,7 +564,7 @@ const Profile = () => {
                         )}
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="height">Înălțime (cm)</Label>
                         <Input
@@ -687,7 +688,7 @@ const Profile = () => {
                         />
                         <Label
                           htmlFor="file-upload"
-                          className="cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 rounded-md"
+                          className="cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90 text-center px-4 py-2 rounded-md"
                         >
                           {uploadingFile ? "Se încarcă..." : "Încarcă document"}
                         </Label>
@@ -699,14 +700,16 @@ const Profile = () => {
                           Nu există documente încărcate
                         </p>
                       ) : (
-                        <div className="grid gap-2">
+                        <div className="grid grid-cols-1 gap-2">
                           {medicalFiles.map((file) => (
                             <div
                               key={file.filename}
-                              className="flex items-center justify-between p-3 border rounded-lg"
+                              className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 border rounded-lg gap-3"
                             >
-                              <div>
-                                <p className="font-medium">{file.filename}</p>
+                              <div className="flex flex-col">
+                                <p className="font-medium break-all">
+                                  {file.filename}
+                                </p>
                                 <p className="text-sm text-muted-foreground">
                                   Încărcat:{" "}
                                   {new Date(
@@ -714,9 +717,10 @@ const Profile = () => {
                                   ).toLocaleDateString()}
                                 </p>
                               </div>
-                              <div className="flex gap-2">
+                              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                                 <Button
                                   variant="outline"
+                                  className="w-full sm:w-auto"
                                   onClick={() =>
                                     handleDownloadFile(file.filename)
                                   }
@@ -726,6 +730,7 @@ const Profile = () => {
                                 </Button>
                                 <Button
                                   variant="destructive"
+                                  className="w-full sm:w-auto"
                                   onClick={() => {
                                     setFileToDelete(file.filename);
                                     setShowDeleteConfirm(true);

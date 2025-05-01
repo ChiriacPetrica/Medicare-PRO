@@ -67,13 +67,13 @@ const PatientDocuments = ({ userId }: { userId: string }) => {
                   Nu există fișiere încărcate.
                 </p>
               ) : (
-                <div className="grid gap-2">
+                <div className="grid grid-cols-1 gap-2">
                   {files.map((file) => (
                     <div
                       key={file.filename}
-                      className="flex items-center justify-between p-3 border rounded-lg"
+                      className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 border rounded-lg gap-3"
                     >
-                      <div>
+                      <div className="flex-1 break-words">
                         <p className="font-medium">{file.filename}</p>
                         <p className="text-sm text-muted-foreground">
                           Încărcat:{" "}
@@ -82,10 +82,10 @@ const PatientDocuments = ({ userId }: { userId: string }) => {
                           )}
                         </p>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                         <Button
                           variant="secondary"
-                          className="flex items-center gap-2"
+                          className="flex items-center justify-center gap-2 w-full sm:w-auto"
                           onClick={() => handleOpenFile(file.filename)}
                           disabled={loadingFile === file.filename}
                         >

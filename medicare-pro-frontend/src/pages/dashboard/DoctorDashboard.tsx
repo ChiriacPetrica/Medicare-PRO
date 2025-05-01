@@ -80,14 +80,12 @@ const DoctorDashboard = () => {
     <div className="min-h-screen bg-background p-4">
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-2xl font-bold text-foreground">
-            Panoul Medicului
-          </h1>
+          <h1 className="text-2xl font-bold text-foreground">Tablou de bord</h1>
         </div>
 
         {/* Summary Cards */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-8">
-          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20">
+          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20 hover:border-primary/50">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-foreground">
                 Programări
@@ -102,7 +100,7 @@ const DoctorDashboard = () => {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20">
+          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20 hover:border-primary/50">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-foreground">
                 Pacienți
@@ -117,7 +115,7 @@ const DoctorDashboard = () => {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20">
+          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20 hover:border-primary/50">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-foreground">
                 Consultații
@@ -136,7 +134,7 @@ const DoctorDashboard = () => {
         </div>
 
         <div className="mb-8">
-          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20">
+          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20 hover:border-primary/50">
             <CardHeader>
               <CardTitle>Programări pe Zile</CardTitle>
             </CardHeader>
@@ -162,7 +160,7 @@ const DoctorDashboard = () => {
           {/* Appointments by Day */}
 
           {/* Patient Demographics */}
-          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20">
+          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20 hover:border-primary/50">
             <CardHeader>
               <CardTitle>Demografie Pacienți</CardTitle>
             </CardHeader>
@@ -200,7 +198,7 @@ const DoctorDashboard = () => {
           </Card>
 
           {/* Common Conditions */}
-          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20">
+          <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20 hover:border-primary/50">
             <CardHeader>
               <CardTitle>Condiții Medicale Frecvente</CardTitle>
             </CardHeader>
