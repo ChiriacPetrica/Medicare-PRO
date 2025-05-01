@@ -15,12 +15,10 @@ import PatientPage from "./pages/PatientPage";
 import Profile from "./pages/Profile";
 import "./styles/globals.css";
 import Patients from "./pages/Patients";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const App = () => {
   return (
     <BrowserRouter>
-      <SpeedInsights />
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
