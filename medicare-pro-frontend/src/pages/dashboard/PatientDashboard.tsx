@@ -52,7 +52,7 @@ const PatientDashboard: React.FC = () => {
   }, [fetchMedicalRecord]);
 
   const [hasUpcoming24h, setHasUpcoming24h] = useState(false);
-  const [detailedAppointments, setDetailedAppointments] = useState([]);
+  const [detailedAppointments, setDetailedAppointments] = useState<{ doctorName: string; date: string; }[]>([]);
 
   const fetchAppointments = useCallback(async () => {
     setLoading(true);
