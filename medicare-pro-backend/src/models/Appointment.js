@@ -42,6 +42,10 @@ const appointmentSchema = new mongoose.Schema({
       default: "",
     },
   },
+  isPaid: { type: Boolean, default: false },
+  paidAt: { type: Date, default: null },
+  paymentIntentId: { type: String },
+  amount: { type: Number, default: 0 },
   createdAt: {
     type: Date,
     default: Date.now,

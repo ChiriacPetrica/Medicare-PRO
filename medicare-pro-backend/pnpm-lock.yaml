@@ -50,6 +50,9 @@ importers:
       pdfkit:
         specifier: ^0.17.0
         version: 0.17.0
+      stripe:
+        specifier: ^18.1.0
+        version: 18.1.0(@types/node@22.14.1)
     devDependencies:
       nodemon:
         specifier: ^3.0.2
@@ -748,6 +751,15 @@ packages:
 
   string_decoder@1.1.1:
     resolution: {integrity: sha512-n/ShnvDi6FHbbVfviro+WojiFzv+s8MPMHBczVePfUpDJLwoLT0ht1l4YwBCbi8pJAveEEdnkHyPyTP/mzRfwg==}
+
+  stripe@18.1.0:
+    resolution: {integrity: sha512-MLDiniPTHqcfIT3anyBPmOEcaiDhYa7/jRaNypQ3Rt2SJnayQZBvVbFghIziUCZdltGAndm/ZxVOSw6uuSCDig==}
+    engines: {node: '>=12.*'}
+    peerDependencies:
+      '@types/node': '>=12.x.x'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
 
   supports-color@5.5.0:
     resolution: {integrity: sha512-QjVjwdXIt408MIiAqCX4oUKsgU2EqAGzs2Ppkm4aQYbjm+ZEWEcW4SfFNTr4uMNZma0ey4f5lgLrkB0aX0QMow==}
@@ -1571,6 +1583,12 @@ snapshots:
   string_decoder@1.1.1:
     dependencies:
       safe-buffer: 5.1.2
+
+  stripe@18.1.0(@types/node@22.14.1):
+    dependencies:
+      qs: 6.13.0
+    optionalDependencies:
+      '@types/node': 22.14.1
 
   supports-color@5.5.0:
     dependencies:

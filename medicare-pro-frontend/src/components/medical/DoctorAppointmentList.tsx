@@ -127,7 +127,13 @@ const DoctorAppointmentList: React.FC = () => {
       {appointments.map((appointment) => (
         <Card
           key={appointment._id}
-          className="hover:shadow-md transition-shadow border-accent/20 hover:border-primary/50"
+          className={`hover:shadow-md transition-shadow duration-200 relative p-4 ${
+            appointment.status === "anulată"
+              ? "border-destructive"
+              : appointment.isPaid
+              ? "border-green-500"
+              : "border-accent/20 hover:border-primary/50"
+          }`}
         >
           <CardHeader className="pb-2">
             <div className="flex justify-between items-center">
@@ -140,7 +146,14 @@ const DoctorAppointmentList: React.FC = () => {
                   </span>
                 </div>
               </CardTitle>
-              {getStatusBadge(appointment.status)}
+              <div className="flex gap-2">
+                {getStatusBadge(appointment.status)}
+                {appointment.isPaid && (
+                  <Badge variant="success">
+                    <CheckCircle className="w-4 h-4 mr-1" /> Plătită
+                  </Badge>
+                )}
+              </div>
             </div>
           </CardHeader>
           <CardContent>

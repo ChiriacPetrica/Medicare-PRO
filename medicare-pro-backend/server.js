@@ -46,6 +46,8 @@ app.use("/api/auth", require("./src/routes/auth"));
 app.use("/api/user", require("./src/routes/user"));
 app.use("/api/appointments", require("./src/routes/appointmentRoutes"));
 app.use("/api/doctor", require("./src/routes/doctorDashboard"));
+app.use("/api/payment-methods", require("./src/routes/paymentMethod"));
+app.use("/api/payment", require("./src/routes/payment"));
 
 // Basic route
 app.get("/", (req, res) => {

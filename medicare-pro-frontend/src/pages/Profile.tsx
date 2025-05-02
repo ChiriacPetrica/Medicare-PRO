@@ -354,6 +354,8 @@ const Profile = () => {
     useState<EditableMedicalRecordFormData | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [fileToDelete, setFileToDelete] = useState<string | null>(null);
+  const [sortOrder, setSortOrder] = useState("desc");
+
   if (!user?.cnp) {
     return null;
   }
@@ -701,47 +703,74 @@ const Profile = () => {
                         </p>
                       ) : (
                         <div className="grid grid-cols-1 gap-2">
-                          {medicalFiles.map((file) => (
-                            <div
-                              key={file.filename}
-                              className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 border rounded-lg gap-3"
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <Select
+                              value={sortOrder}
+                              onValueChange={setSortOrder}
                             >
-                              <div className="flex flex-col">
-                                <p className="font-medium break-all">
-                                  {file.filename}
-                                </p>
-                                <p className="text-sm text-muted-foreground">
-                                  Încărcat:{" "}
-                                  {new Date(
-                                    file.uploadDate
-                                  ).toLocaleDateString()}
-                                </p>
+                              <SelectTrigger className="w-[200px]">
+                                <SelectValue placeholder="Sortează după dată" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="desc">
+                                  Cele mai recente
+                                </SelectItem>
+                                <SelectItem value="asc">
+                                  Cele mai vechi
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          {[...medicalFiles]
+                            .sort((a, b) => {
+                              const dateA = new Date(a.uploadDate);
+                              const dateB = new Date(b.uploadDate);
+                              return sortOrder === "asc"
+                                ? dateA.getTime() - dateB.getTime()
+                                : dateB.getTime() - dateA.getTime();
+                            })
+                            .map((file) => (
+                              <div
+                                key={file.filename}
+                                className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 border rounded-lg gap-3"
+                              >
+                                <div className="flex flex-col">
+                                  <p className="font-medium break-all">
+                                    {file.filename}
+                                  </p>
+                                  <p className="text-sm text-muted-foreground">
+                                    Încărcat:{" "}
+                                    {new Date(
+                                      file.uploadDate
+                                    ).toLocaleDateString("ro-RO")}
+                                  </p>
+                                </div>
+                                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                                  <Button
+                                    variant="outline"
+                                    className="w-full sm:w-auto"
+                                    onClick={() =>
+                                      handleDownloadFile(file.filename)
+                                    }
+                                  >
+                                    <Download className="h-4 w-4 mr-2" />
+                                    Descarcă
+                                  </Button>
+                                  <Button
+                                    variant="destructive"
+                                    className="w-full sm:w-auto"
+                                    onClick={() => {
+                                      setFileToDelete(file.filename);
+                                      setShowDeleteConfirm(true);
+                                    }}
+                                  >
+                                    <Trash2 className="h-4 w-4 mr-2" />
+                                    Șterge
+                                  </Button>
+                                </div>
                               </div>
-                              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                                <Button
-                                  variant="outline"
-                                  className="w-full sm:w-auto"
-                                  onClick={() =>
-                                    handleDownloadFile(file.filename)
-                                  }
-                                >
-                                  <Download className="h-4 w-4 mr-2" />
-                                  Descarcă
-                                </Button>
-                                <Button
-                                  variant="destructive"
-                                  className="w-full sm:w-auto"
-                                  onClick={() => {
-                                    setFileToDelete(file.filename);
-                                    setShowDeleteConfirm(true);
-                                  }}
-                                >
-                                  <Trash2 className="h-4 w-4 mr-2" />
-                                  Șterge
-                                </Button>
-                              </div>
-                            </div>
-                          ))}
+                            ))}
                         </div>
                       )}
                     </div>

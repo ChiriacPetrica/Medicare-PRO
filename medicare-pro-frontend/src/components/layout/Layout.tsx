@@ -1,6 +1,7 @@
 import { Outlet } from "react-router";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
+import Footer from "./Footer";
 
 const Layout = () => {
   return (
@@ -14,6 +15,7 @@ const Layout = () => {
         <main className="flex-1 overflow-y-auto p-4">
           <Outlet />
         </main>
+        <Footer />
       </div>
     </div>
   );

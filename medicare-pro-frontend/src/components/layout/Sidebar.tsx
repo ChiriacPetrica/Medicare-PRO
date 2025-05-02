@@ -1,6 +1,16 @@
 import { Button } from "../ui/button";
 import { useNavigate, useLocation } from "react-router";
-import { Home, Calendar, Users, User, LogOut, Stethoscope } from "lucide-react";
+import {
+  Home,
+  Calendar,
+  Users,
+  LogOut,
+  Stethoscope,
+  Wallet,
+  Settings,
+  Book,
+  MessageCircle,
+} from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 interface SidebarProps {
@@ -52,14 +62,42 @@ const Sidebar = ({ mobile }: SidebarProps) => {
           Pacienți
         </Button>
       )}
+      {!isDoctor && (
+        <Button
+          variant={isActive("/payments")}
+          onClick={() => navigate("/payments")}
+          className="justify-start"
+        >
+          <Wallet className="h-4 w-4 mr-2" />
+          Metode de plată
+        </Button>
+      )}
+
+      <Button
+        variant={isActive("/messages")}
+        onClick={() => navigate("/messages")}
+        className="justify-start"
+      >
+        <MessageCircle className="h-4 w-4 mr-2" />
+        Mesaje
+      </Button>
+      <Button
+        variant={isActive("/blog")}
+        onClick={() => navigate("/blog")}
+        className="justify-start"
+      >
+        <Book className="h-4 w-4 mr-2" />
+        Blog
+      </Button>
       <Button
         variant={isActive("/profile")}
         onClick={() => navigate("/profile")}
         className="justify-start"
       >
-        <User className="h-4 w-4 mr-2" />
-        Profil
+        <Settings className="h-4 w-4 mr-2" />
+        Setări
       </Button>
+
       <div className="mt-auto">
         <Button
           variant="destructive"

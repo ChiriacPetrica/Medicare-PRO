@@ -10,6 +10,16 @@ import { appointmentService } from "../../services/appointment";
 import { errorToast } from "../../components/ui/custom-toast";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../lib/api";
+import { AvatarFallback, Avatar } from "../../components/ui/avatar";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../components/ui/table";
 
 const PatientDashboard: React.FC = () => {
   const [upcomingAppointments, setUpcomingAppointments] = useState(0);
@@ -42,13 +52,14 @@ const PatientDashboard: React.FC = () => {
   }, [fetchMedicalRecord]);
 
   const [hasUpcoming24h, setHasUpcoming24h] = useState(false);
+  const [detailedAppointments, setDetailedAppointments] = useState([]);
 
   const fetchAppointments = useCallback(async () => {
     setLoading(true);
     try {
       const appointments = await appointmentService.getPatientAppointments();
       const now = new Date();
-      const next6h = new Date(now.getTime() + 6 * 60 * 60 * 1000); // 6 ore
+      const next6h = new Date(now.getTime() + 6 * 60 * 60 * 1000);
 
       const upcoming = appointments.filter(
         (appointment) =>
@@ -57,12 +68,11 @@ const PatientDashboard: React.FC = () => {
           appointment.status === "confirmată"
       );
 
-      setUpcomingAppointments(
-        appointments.filter(
-          (a) => new Date(a.startTime) > now && a.status === "confirmată"
-        ).length
+      const confirmedFutureAppointments = appointments.filter(
+        (a) => new Date(a.startTime) > now && a.status === "confirmată"
       );
 
+      setUpcomingAppointments(confirmedFutureAppointments.length);
       setPastAppointments(
         appointments.filter((a) => new Date(a.startTime) < now).length
       );
@@ -80,6 +90,22 @@ const PatientDashboard: React.FC = () => {
         setHasUpcoming24h(false);
         setCountdownText(null);
       }
+
+      const detailed = await Promise.all(
+        confirmedFutureAppointments.map(async (a) => {
+          return {
+            doctorName: a.doctorId
+              ? `${a.doctorId.firstName} ${a.doctorId.lastName}`
+              : "Necunoscut",
+            date: new Date(a.startTime).toLocaleString("ro-RO", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            }),
+          };
+        })
+      );
+
+      setDetailedAppointments(detailed);
     } catch (error) {
       console.error("Error fetching appointments:", error);
       errorToast("Eroare la încărcarea programărilor");
@@ -106,6 +132,14 @@ const PatientDashboard: React.FC = () => {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-7xl mx-auto">
+        <div className="mb-6">
+          <div className="border border-yellow-300 bg-yellow-100 text-yellow-900 rounded-md p-4 text-sm">
+            <strong>Atenție:</strong> Contul tău nu este complet activat. Te
+            rugăm să confirmi adresa de email și să încarci o fotografie cu
+            actul de identitate pentru a accesa toate funcționalitățile.
+          </div>
+        </div>
+
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-foreground">
             Bun venit, {user?.firstName} {user?.lastName}!
@@ -197,6 +231,64 @@ const PatientDashboard: React.FC = () => {
             </CardContent>
           </Card>
         </div>
+      </div>
+      <div className="mt-10 max-w-7xl mx-auto">
+        <h2 className="text-lg font-semibold text-foreground mb-4">
+          Următoarele programări
+        </h2>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Doctor</TableHead>
+              <TableHead>Specializare</TableHead>
+              <TableHead>Data programării</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {detailedAppointments.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={4}
+                  className="text-center text-muted-foreground"
+                >
+                  Nicio programare viitoare.
+                </TableCell>
+              </TableRow>
+            ) : (
+              detailedAppointments.map((item, index) => (
+                <TableRow key={index}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-8 w-8">
+                        <AvatarFallback>
+                          {item?.doctorName
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")
+                            .toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span>{item?.doctorName}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>Medic de familie</TableCell>
+
+                  <TableCell>{item?.date}</TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+          <TableFooter>
+            <TableRow>
+              <TableCell
+                colSpan={4}
+                className="text-right text-sm text-muted-foreground"
+              >
+                {detailedAppointments.length} programări viitoare
+              </TableCell>
+            </TableRow>
+          </TableFooter>
+        </Table>
       </div>
     </div>
   );

@@ -15,6 +15,8 @@ import PatientPage from "./pages/PatientPage";
 import Profile from "./pages/Profile";
 import "./styles/globals.css";
 import Patients from "./pages/Patients";
+import Payments from "./pages/PaymentsMethod";
+import "react-credit-cards-2/dist/es/styles-compiled.css";
 
 const App = () => {
   return (
@@ -35,6 +37,7 @@ const App = () => {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/appointments" element={<Appointments />} />
           <Route path="/patients" element={<Patients />} />
+          <Route path="/payments" element={<Payments />} />
           <Route path="/patients/:userId" element={<PatientPage />} />
 
           <Route path="/profile" element={<Profile />} />

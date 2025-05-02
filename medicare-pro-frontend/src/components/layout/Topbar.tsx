@@ -4,12 +4,14 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { Button } from "../ui/button";
 import { useNavigate } from "react-router";
-import { LogOut, Search, User } from "lucide-react";
+import { Bell, LogOut, Search, User } from "lucide-react";
 import { ModeToggle } from "../ui/mode-toggle";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "../ui/sheet";
 import { Menu } from "lucide-react";
@@ -25,6 +27,7 @@ const Topbar = () => {
     logout();
     navigate("/login");
   };
+  const isDoctor = user?.role === "doctor";
 
   return (
     <header className="h-16 w-full border-b bg-background flex items-center justify-between px-4">
@@ -50,21 +53,58 @@ const Topbar = () => {
         </SheetContent>
       </Sheet>
 
-      <div className="flex-1 flex justify-center mx-2">
-        <div className="relative w-full max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
-          <Input placeholder="Caută pacienți..." className="pl-10" />
+      {isDoctor && (
+        <div className="flex-1 flex justify-center mx-2">
+          <div className="relative w-full max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
+            <Input placeholder="Caută pacienți..." className="pl-10" />
+          </div>
         </div>
-      </div>
+      )}
+
+      {!isDoctor && (
+        <div className="hidden md:flex flex-1 justify-center items-center gap-4">
+          <div className="relative w-full max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
+            <Input
+              placeholder="Caută în fișa ta medicală..."
+              className="pl-10"
+            />
+          </div>
+        </div>
+      )}
 
       <div className="flex items-center gap-4">
         <ModeToggle />
+        <DropdownMenu>
+          <DropdownMenuTrigger>
+            <div className="relative">
+              <Bell className="w-5 h-5 text-foreground" />
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-semibold rounded-full w-4 h-4 flex items-center justify-center">
+                3
+              </span>
+            </div>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuLabel>Notificări</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>
+              Consultația de mâine la ora 10:00
+            </DropdownMenuItem>
+            <DropdownMenuItem>Rețetă disponibilă</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         {user && (
           <div className="text-right hidden sm:block">
             <p className="text-sm font-medium">{`${user.firstName} ${user.lastName}`}</p>
-            <p className="text-xs text-muted-foreground">{user.role}</p>
+            {isDoctor && (
+              <p className="text-xs text-muted-foreground">
+                {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+              </p>
+            )}
           </div>
         )}
+
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-8 w-8 rounded-full">

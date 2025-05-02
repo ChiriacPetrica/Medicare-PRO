@@ -25,6 +25,10 @@ export interface Appointment {
   endTime: string;
   status: "confirmată" | "finalizată" | "anulată";
   medication?: Medication;
+  isPaid: boolean;
+  paidAt: Date | null;
+  paymentIntentId: string | null;
+  amount: number;
 }
 
 export const appointmentService = {

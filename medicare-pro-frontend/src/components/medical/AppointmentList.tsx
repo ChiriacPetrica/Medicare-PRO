@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../../components/ui/badge";
-import { appointmentService } from "../../services/appointment";
+import { appointmentService, Appointment } from "../../services/appointment";
 import { format } from "date-fns";
 import { ro } from "date-fns/locale";
-import { Calendar, Clock, Pill, X } from "lucide-react";
+import { Calendar, Clock, Pill, X, CheckCircle } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -14,8 +14,8 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Button } from "../ui/button";
-import { Appointment } from "../../services/appointment";
 import { errorToast, successToast } from "../ui/custom-toast";
+import StripePaymentModal from "../payments/StripePaymentModal";
 
 const AppointmentList: React.FC = () => {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -25,18 +25,18 @@ const AppointmentList: React.FC = () => {
     string | null
   >(null);
 
-  useEffect(() => {
-    const fetchAppointments = async () => {
-      try {
-        const data = await appointmentService.getPatientAppointments();
-        setAppointments(data);
-      } catch (error) {
-        console.error("Error fetching appointments:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchAppointments = async () => {
+    try {
+      const data = await appointmentService.getPatientAppointments();
+      setAppointments(data);
+    } catch (error) {
+      console.error("Error fetching appointments:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchAppointments();
   }, []);
 
@@ -66,9 +66,17 @@ const AppointmentList: React.FC = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "confirmată":
-        return <Badge variant="default">Confirmată</Badge>;
+        return (
+          <Badge variant="default">
+            <CheckCircle className="w-4 h-4 mr-1" /> Confirmată
+          </Badge>
+        );
       case "finalizată":
-        return <Badge variant="success">Finalizată</Badge>;
+        return (
+          <Badge variant="success">
+            <CheckCircle className="w-4 h-4 mr-1" /> Finalizată
+          </Badge>
+        );
       case "anulată":
         return <Badge variant="destructive">Anulată</Badge>;
       default:
@@ -99,7 +107,13 @@ const AppointmentList: React.FC = () => {
       {appointments.map((appointment) => (
         <Card
           key={appointment._id}
-          className="hover:shadow-md transition-shadow duration-200 border-accent/20 hover:border-primary/50"
+          className={`hover:shadow-md transition-shadow duration-200 relative p-4 ${
+            appointment.status === "anulată"
+              ? "border-destructive"
+              : appointment.isPaid
+              ? "border-green-500"
+              : "border-accent/20 hover:border-primary/50"
+          }`}
         >
           <CardHeader className="pb-2">
             <div className="flex justify-between items-center">
@@ -107,9 +121,17 @@ const AppointmentList: React.FC = () => {
                 Programare cu Dr. {appointment.doctorId.firstName}{" "}
                 {appointment.doctorId.lastName}
               </CardTitle>
-              {getStatusBadge(appointment.status)}
+              <div className="flex gap-2">
+                {getStatusBadge(appointment.status)}
+                {appointment.isPaid && (
+                  <Badge variant="success">
+                    <CheckCircle className="w-4 h-4 mr-1" /> Plătită
+                  </Badge>
+                )}
+              </div>
             </div>
           </CardHeader>
+
           <CardContent>
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm">
@@ -129,20 +151,6 @@ const AppointmentList: React.FC = () => {
                   {format(new Date(appointment.endTime), "HH:mm")}
                 </span>
               </div>
-
-              {appointment.status === "confirmată" && (
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => {
-                    setSelectedAppointmentId(appointment._id);
-                    setCancelDialogOpen(true);
-                  }}
-                >
-                  <X className="h-4 w-4 mr-2" />
-                  Anulează
-                </Button>
-              )}
 
               {appointment.status === "finalizată" &&
                 appointment.medication && (
@@ -167,6 +175,28 @@ const AppointmentList: React.FC = () => {
                     </div>
                   </div>
                 )}
+
+              <div className="flex flex-col sm:flex-row gap-2 mt-4">
+                {appointment.status === "finalizată" && !appointment.isPaid && (
+                  <StripePaymentModal
+                    appointmentId={appointment._id}
+                    onPaid={fetchAppointments}
+                  />
+                )}
+                {appointment.status === "confirmată" && (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => {
+                      setSelectedAppointmentId(appointment._id);
+                      setCancelDialogOpen(true);
+                    }}
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    Anulează
+                  </Button>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>
