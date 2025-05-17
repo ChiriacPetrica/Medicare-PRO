@@ -115,9 +115,9 @@ const AppointmentList: React.FC = () => {
               : "border-accent/20 hover:border-primary/50"
           }`}
         >
-          <CardHeader className="pb-2">
-            <div className="flex justify-between items-center">
-              <CardTitle className="text-lg">
+          <CardHeader>
+            <div className="md:flex justify-between items-center">
+              <CardTitle className="text-lg mb-2">
                 Programare cu Dr. {appointment.doctorId.firstName}{" "}
                 {appointment.doctorId.lastName}
               </CardTitle>

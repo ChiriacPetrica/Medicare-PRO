@@ -52,7 +52,9 @@ const PatientDashboard: React.FC = () => {
   }, [fetchMedicalRecord]);
 
   const [hasUpcoming24h, setHasUpcoming24h] = useState(false);
-  const [detailedAppointments, setDetailedAppointments] = useState<{ doctorName: string; date: string; }[]>([]);
+  const [detailedAppointments, setDetailedAppointments] = useState<
+    { doctorName: string; date: string }[]
+  >([]);
 
   const fetchAppointments = useCallback(async () => {
     setLoading(true);
@@ -231,64 +233,64 @@ const PatientDashboard: React.FC = () => {
             </CardContent>
           </Card>
         </div>
-      </div>
-      <div className="mt-10 max-w-7xl mx-auto">
-        <h2 className="text-lg font-semibold text-foreground mb-4">
-          Următoarele programări
-        </h2>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Doctor</TableHead>
-              <TableHead>Specializare</TableHead>
-              <TableHead>Data programării</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {detailedAppointments.length === 0 ? (
+        <div className="hidden sm:block mt-10 max-w-7xl mx-auto">
+          <h2 className="text-lg font-semibold text-foreground mb-4">
+            Următoarele programări
+          </h2>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Doctor</TableHead>
+                <TableHead>Specializare</TableHead>
+                <TableHead>Data programării</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {detailedAppointments.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={4}
+                    className="text-center text-muted-foreground"
+                  >
+                    Nicio programare viitoare.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                detailedAppointments.map((item, index) => (
+                  <TableRow key={index}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8">
+                          <AvatarFallback>
+                            {item?.doctorName
+                              .split(" ")
+                              .map((n) => n[0])
+                              .join("")
+                              .toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span>{item?.doctorName}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>Medic de familie</TableCell>
+
+                    <TableCell>{item?.date}</TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+            <TableFooter>
               <TableRow>
                 <TableCell
                   colSpan={4}
-                  className="text-center text-muted-foreground"
+                  className="text-right text-sm text-muted-foreground"
                 >
-                  Nicio programare viitoare.
+                  {detailedAppointments.length} programări viitoare
                 </TableCell>
               </TableRow>
-            ) : (
-              detailedAppointments.map((item, index) => (
-                <TableRow key={index}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback>
-                          {item?.doctorName
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")
-                            .toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span>{item?.doctorName}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>Medic de familie</TableCell>
-
-                  <TableCell>{item?.date}</TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-          <TableFooter>
-            <TableRow>
-              <TableCell
-                colSpan={4}
-                className="text-right text-sm text-muted-foreground"
-              >
-                {detailedAppointments.length} programări viitoare
-              </TableCell>
-            </TableRow>
-          </TableFooter>
-        </Table>
+            </TableFooter>
+          </Table>
+        </div>
       </div>
     </div>
   );
