@@ -156,7 +156,7 @@ const AppointmentList: React.FC = () => {
               </div>
 
               {appointment.status === "finalizată" &&
-                appointment.medication.name !== "" && (
+                appointment.medication && (
                   <div className="mt-4 pt-4 border-t space-y-2">
                     <div className="flex items-center gap-2 text-sm font-medium text-primary">
                       <Pill className="h-4 w-4" />
