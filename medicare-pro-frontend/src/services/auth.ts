@@ -10,6 +10,7 @@ export interface User {
   cnp: string;
   sex: "male" | "female";
   avatar: string;
+  createdAt: string;
 }
 
 export interface AuthResponse {

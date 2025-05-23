@@ -36,10 +36,12 @@ import {
   FileArchive,
   FileText,
   Loader,
+  Pencil,
   Trash2,
   User,
 } from "lucide-react";
 import { errorToast, successToast } from "../components/ui/custom-toast";
+import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
 
 const profileSchema = z.object({
   _id: z.string(),
@@ -363,7 +365,7 @@ const Profile = () => {
     <div className="h-screen bg-background">
       <div className="max-w-4xl mx-auto">
         <Toaster />
-        <h1 className="text-3xl font-bold my-6 text-center">Profilul meu</h1>
+        {/* <h1 className="text-3xl font-bold my-6 text-center">Profilul meu</h1> */}
         <Tabs defaultValue="profile" className="w-full">
           <TabsList
             className={`w-full gap-2 no-scrollbar ${
@@ -408,7 +410,25 @@ const Profile = () => {
                   onSubmit={profileForm.handleSubmit(onSubmit)}
                   className="space-y-4"
                 >
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col justify-center items-center gap-4 mb-6">
+                    <p className="font-semibold">Poză de profil </p>
+                    <div className="relative group">
+                      <Avatar className="h-24 w-24 border-2 border-gray-300">
+                        {user?.avatar ? (
+                          <AvatarImage src={user.avatar} />
+                        ) : (
+                          <AvatarFallback className="text-2xl">
+                            {`${user?.firstName[0]}${user?.lastName[0]}`}
+                          </AvatarFallback>
+                        )}
+                      </Avatar>
+                      <div className="absolute inset-0 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer">
+                        <Pencil className="h-6 w-6 text-white" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="firstName">Nume</Label>
                       <Input {...profileForm.register("firstName")} />
@@ -437,6 +457,15 @@ const Profile = () => {
                       </p>
                     )}
                   </div>
+                  <div className="space-y-2">
+                    <Label>Parolă nouă</Label>
+                    <Input />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Confirmă parola nouă</Label>
+                    <Input />
+                  </div>
+
                   {!isDoctor && (
                     <>
                       <div className="grid grid-cols-2 gap-4">

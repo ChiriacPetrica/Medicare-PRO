@@ -81,14 +81,16 @@ const Sidebar = ({ mobile }: SidebarProps) => {
         <MessageCircle className="h-4 w-4 mr-2" />
         Mesaje
       </Button>
-      <Button
-        variant={isActive("/blog")}
-        onClick={() => navigate("/blog")}
-        className="justify-start"
-      >
-        <Book className="h-4 w-4 mr-2" />
-        Blog
-      </Button>
+      {!isDoctor && (
+        <Button
+          variant={isActive("/blog")}
+          onClick={() => navigate("/blog")}
+          className="justify-start"
+        >
+          <Book className="h-4 w-4 mr-2" />
+          Blog
+        </Button>
+      )}
       <Button
         variant={isActive("/profile")}
         onClick={() => navigate("/profile")}

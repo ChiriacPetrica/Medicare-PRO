@@ -5,6 +5,7 @@ import { appointmentService, Appointment } from "../../services/appointment";
 import { format } from "date-fns";
 import { ro } from "date-fns/locale";
 import { Calendar, Clock, Pill, X, CheckCircle } from "lucide-react";
+import { motion } from "framer-motion";
 import {
   Dialog,
   DialogContent,
@@ -103,72 +104,74 @@ const AppointmentList: React.FC = () => {
   }
 
   return (
-    <div className="space-y-4">
-      {appointments.map((appointment) => (
-        <Card
-          key={appointment._id}
-          className={`hover:shadow-md transition-shadow duration-200 relative p-4 ${
-            appointment.status === "anulată"
-              ? "border-destructive"
-              : appointment.isPaid
-              ? "border-green-500"
-              : "border-accent/20 hover:border-primary/50"
-          }`}
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {appointments.map((appointment, index) => (
+        <motion.div
+          key={index}
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: index * 0.1 }}
         >
-          <CardHeader>
-            <div className="md:flex justify-between items-center">
-              <CardTitle className="text-lg mb-2">
-                Programare cu Dr. {appointment.doctorId.firstName}{" "}
-                {appointment.doctorId.lastName}
-              </CardTitle>
-              <div className="flex gap-2">
-                {getStatusBadge(appointment.status)}
-                {appointment.isPaid && (
-                  <Badge variant="success">
-                    <CheckCircle className="w-4 h-4 mr-1" /> Plătită
-                  </Badge>
-                )}
-              </div>
-            </div>
-          </CardHeader>
-
-          <CardContent>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm">
-                <Calendar className="h-4 w-4 text-muted-foreground" />
-                <span>
-                  {format(
-                    new Date(appointment.startTime),
-                    "EEEE, d MMMM yyyy",
-                    { locale: ro }
+          <Card
+            key={appointment._id}
+            className={`self-start transition-shadow duration-200 hover:shadow-md p-6 ${
+              appointment.status === "anulată"
+                ? "border-destructive"
+                : appointment.isPaid
+                ? "border-green-500"
+                : "border-accent/20 hover:border-primary/50"
+            }`}
+          >
+            <CardHeader className="pb-4">
+              <div className="flex flex-col gap-1">
+                <CardTitle className="text-lg text-foreground">
+                  Programare cu Dr. {appointment.doctorId.firstName}{" "}
+                  {appointment.doctorId.lastName}
+                </CardTitle>
+                <div className="flex gap-2 mt-1">
+                  {getStatusBadge(appointment.status)}
+                  {appointment.isPaid && (
+                    <Badge
+                      variant="success"
+                      className="flex items-center gap-1"
+                    >
+                      <CheckCircle className="w-4 h-4" /> Plătită
+                    </Badge>
                   )}
-                </span>
+                </div>
               </div>
-              <div className="flex items-center gap-2 text-sm">
-                <Clock className="h-4 w-4 text-muted-foreground" />
-                <span>
-                  {format(new Date(appointment.startTime), "HH:mm")} -{" "}
-                  {format(new Date(appointment.endTime), "HH:mm")}
-                </span>
+            </CardHeader>
+
+            <CardContent className="space-y-3">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Calendar className="h-4 w-4" />
+                {format(new Date(appointment.startTime), "EEEE, d MMMM yyyy", {
+                  locale: ro,
+                })}
+              </div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Clock className="h-4 w-4" />
+                {format(new Date(appointment.startTime), "HH:mm")} -{" "}
+                {format(new Date(appointment.endTime), "HH:mm")}
               </div>
 
               {appointment.status === "finalizată" &&
-                appointment.medication && (
-                  <div className="mt-4 pt-4 border-t">
-                    <div className="flex items-center gap-2 text-sm font-medium mb-2">
-                      <Pill className="h-4 w-4 text-primary" />
-                      <span>Medicație prescrisă</span>
+                appointment.medication.name !== "" && (
+                  <div className="mt-4 pt-4 border-t space-y-2">
+                    <div className="flex items-center gap-2 text-sm font-medium text-primary">
+                      <Pill className="h-4 w-4" />
+                      Medicație prescrisă
                     </div>
-                    <div className="pl-6 space-y-1">
-                      <p className="text-sm">
+                    <div className="pl-6 text-sm space-y-1">
+                      <p>
                         <span className="font-medium">Medicament:</span>{" "}
                         {appointment.medication.name}
                       </p>
-                      <p className="text-sm">
-                        <span className="font-medium">Doza:</span>{" "}
+                      <p>
+                        <span className="font-medium">Doză:</span>{" "}
                         {appointment.medication.dosage}
                       </p>
-                      <p className="text-sm">
+                      <p>
                         <span className="font-medium">Instrucțiuni:</span>{" "}
                         {appointment.medication.instructions}
                       </p>
@@ -176,7 +179,7 @@ const AppointmentList: React.FC = () => {
                   </div>
                 )}
 
-              <div className="flex flex-col sm:flex-row gap-2 mt-4">
+              <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t mt-4">
                 {appointment.status === "finalizată" && !appointment.isPaid && (
                   <StripePaymentModal
                     appointmentId={appointment._id}
@@ -197,9 +200,9 @@ const AppointmentList: React.FC = () => {
                   </Button>
                 )}
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </motion.div>
       ))}
 
       <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>

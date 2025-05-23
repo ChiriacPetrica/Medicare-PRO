@@ -13,6 +13,7 @@ import NotFound from "./pages/404";
 import Unauthorized from "./pages/Unauthorized";
 import PatientPage from "./pages/PatientPage";
 import Profile from "./pages/Profile";
+import Blog from "./pages/Blog";
 import "./styles/globals.css";
 import Patients from "./pages/Patients";
 import Payments from "./pages/PaymentsMethod";
@@ -39,11 +40,11 @@ const App = () => {
           <Route path="/patients" element={<Patients />} />
           <Route path="/payments" element={<Payments />} />
           <Route path="/patients/:userId" element={<PatientPage />} />
+          <Route path="/blog" element={<Blog />} />
 
           <Route path="/profile" element={<Profile />} />
         </Route>
 
-        {/* 404 Route */}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

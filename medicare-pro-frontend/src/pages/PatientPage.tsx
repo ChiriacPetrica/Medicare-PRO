@@ -40,7 +40,7 @@ const PatientPage = () => {
         className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4"
       >
         <ArrowLeft className="h-4 w-4 mr-2" />
-        Înapoi la pacienți
+        Înapoi
       </button>
       <h1 className="text-3xl font-bold mb-6 text-center">
         Informații despre pacient:{" "}
