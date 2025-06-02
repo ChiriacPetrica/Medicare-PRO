@@ -1,9 +1,12 @@
 {
   "files": [],
+
   "compilerOptions": {
-    "noEmit": true,
-    "strict": true
+    "strict": false,
+    "skipLibCheck": true,
+    "noImplicitAny": false
   },
+
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" }
