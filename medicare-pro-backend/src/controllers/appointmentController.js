@@ -4,7 +4,6 @@ const MedicalRecord = require("../models/MedicalRecord");
 const { addMinutes, startOfDay, endOfDay, parseISO } = require("date-fns");
 const { toZonedTime, fromZonedTime } = require("date-fns-tz");
 
-// Get all doctors
 const getDoctors = async (req, res) => {
   try {
     const doctors = await User.find({ role: "doctor" }).select("-password");

@@ -41,20 +41,18 @@ conn.once("open", () => {
 });
 app.options("*", cors());
 
-// Routes
 app.use("/api/auth", require("./src/routes/auth"));
 app.use("/api/user", require("./src/routes/user"));
 app.use("/api/appointments", require("./src/routes/appointmentRoutes"));
 app.use("/api/doctor", require("./src/routes/doctorDashboard"));
 app.use("/api/payment-methods", require("./src/routes/paymentMethod"));
 app.use("/api/payment", require("./src/routes/payment"));
+app.use("/api/messages", require("./src/routes/messageRoutes"));
 
-// Basic route
 app.get("/", (req, res) => {
   res.json({ message: "Welcome to Medicare Pro API" });
 });
 
-// Start server
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

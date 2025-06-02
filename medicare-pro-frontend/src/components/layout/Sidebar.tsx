@@ -22,6 +22,8 @@ const Sidebar = ({ mobile }: SidebarProps) => {
   const location = useLocation();
   const { user, logout } = useAuth();
   const isDoctor = user?.role === "doctor";
+  const isMessagesOrChat = () =>
+    location.pathname === "/messages" || location.pathname.startsWith("/chat/");
 
   const isActive = (path: string) =>
     location.pathname.startsWith(path) ? "default" : "ghost";
@@ -74,7 +76,7 @@ const Sidebar = ({ mobile }: SidebarProps) => {
       )}
 
       <Button
-        variant={isActive("/messages")}
+        variant={isMessagesOrChat() ? "default" : "ghost"}
         onClick={() => navigate("/messages")}
         className="justify-start"
       >

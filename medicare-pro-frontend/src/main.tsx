@@ -18,6 +18,8 @@ import "./styles/globals.css";
 import Patients from "./pages/Patients";
 import Payments from "./pages/PaymentsMethod";
 import "react-credit-cards-2/dist/es/styles-compiled.css";
+import Messages from "./pages/Messages";
+import PatientChatPage from "./pages/messages/PatientChatPage";
 
 const App = () => {
   return (
@@ -41,8 +43,10 @@ const App = () => {
           <Route path="/payments" element={<Payments />} />
           <Route path="/patients/:userId" element={<PatientPage />} />
           <Route path="/blog" element={<Blog />} />
+          <Route path="/messages" element={<Messages />} />
 
           <Route path="/profile" element={<Profile />} />
+          <Route path="/chat/:userId" element={<PatientChatPage />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
