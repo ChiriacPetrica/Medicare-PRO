@@ -67,7 +67,7 @@ const Topbar = () => {
           <div className="relative w-full max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
-              placeholder="Caută în fișa ta medicală..."
+              placeholder="Caută programări după data..."
               className="pl-10"
             />
           </div>

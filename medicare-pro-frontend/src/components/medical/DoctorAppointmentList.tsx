@@ -156,6 +156,7 @@ const DoctorAppointmentList: React.FC = () => {
             key={index}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -30 }}
             transition={{ delay: index * 0.1 }}
           >
             <Card

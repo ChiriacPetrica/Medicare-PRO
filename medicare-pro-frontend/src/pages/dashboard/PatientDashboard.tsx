@@ -10,7 +10,6 @@ import { appointmentService } from "../../services/appointment";
 import { errorToast } from "../../components/ui/custom-toast";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../lib/api";
-import { AvatarFallback, Avatar } from "../../components/ui/avatar";
 import {
   Table,
   TableBody,
@@ -269,15 +268,6 @@ const PatientDashboard: React.FC = () => {
                     <TableRow key={index}>
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <Avatar className="h-8 w-8">
-                            <AvatarFallback>
-                              {item?.doctorName
-                                .split(" ")
-                                .map((n) => n[0])
-                                .join("")
-                                .toUpperCase()}
-                            </AvatarFallback>
-                          </Avatar>
                           <span>{item?.doctorName}</span>
                         </div>
                       </TableCell>

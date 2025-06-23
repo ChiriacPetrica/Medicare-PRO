@@ -114,15 +114,15 @@ const AppointmentList: React.FC = () => {
         >
           <Card
             key={appointment._id}
-            className={`self-start transition-shadow duration-200 hover:shadow-md p-6 ${
+            className={`h-full flex flex-col justify-between transition-shadow duration-200 hover:shadow-md p-6 ${
               appointment.status === "anulată"
                 ? "border-destructive"
                 : appointment.isPaid
-                ? "border-green-500"
+                ? "border-green-600"
                 : "border-accent/20 hover:border-primary/50"
             }`}
           >
-            <CardHeader className="pb-4">
+            <CardHeader>
               <div className="flex flex-col gap-1">
                 <CardTitle className="text-lg text-foreground">
                   Programare cu Dr. {appointment.doctorId.firstName}{" "}
@@ -155,29 +155,54 @@ const AppointmentList: React.FC = () => {
                 {format(new Date(appointment.endTime), "HH:mm")}
               </div>
 
-              {appointment.status === "finalizată" &&
-                appointment.medication && (
-                  <div className="mt-4 pt-4 border-t space-y-2">
+              <div className="mt-auto pt-4 border-t space-y-2">
+                {appointment.status === "finalizată" && (
+                  <>
                     <div className="flex items-center gap-2 text-sm font-medium text-primary">
                       <Pill className="h-4 w-4" />
                       Medicație prescrisă
                     </div>
-                    <div className="pl-6 text-sm space-y-1">
+
+                    {appointment.medication?.name?.trim() ? (
+                      <div className="pl-6 text-sm space-y-1">
+                        <p>
+                          <span className="font-medium">Medicament:</span>{" "}
+                          {appointment.medication.name}
+                        </p>
+                        <p>
+                          <span className="font-medium">Doză:</span>{" "}
+                          {appointment.medication.dosage}
+                        </p>
+                        <p>
+                          <span className="font-medium">Instrucțiuni:</span>{" "}
+                          {appointment.medication.instructions}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="pl-6 text-sm space-y-1 text-muted-foreground italic">
+                        <p>
+                          Nu există medicație prescrisă pentru această
+                          programare.
+                        </p>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {appointment.status === "anulată" && (
+                  <>
+                    <div className="flex items-center gap-2 text-sm font-medium text-destructive">
+                      <X className="h-4 w-4" />
+                      Programare anulată
+                    </div>
+                    <div className="pl-6 text-sm space-y-1 text-muted-foreground italic">
                       <p>
-                        <span className="font-medium">Medicament:</span>{" "}
-                        {appointment.medication.name}
-                      </p>
-                      <p>
-                        <span className="font-medium">Doză:</span>{" "}
-                        {appointment.medication.dosage}
-                      </p>
-                      <p>
-                        <span className="font-medium">Instrucțiuni:</span>{" "}
-                        {appointment.medication.instructions}
+                        Programarea a fost anulată de către pacient sau medic.
                       </p>
                     </div>
-                  </div>
+                  </>
                 )}
+              </div>
 
               <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t mt-4">
                 {appointment.status === "finalizată" && !appointment.isPaid && (

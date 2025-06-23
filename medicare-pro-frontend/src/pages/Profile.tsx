@@ -38,6 +38,7 @@ import {
   Loader,
   Pencil,
   Trash2,
+  Upload,
   User,
 } from "lucide-react";
 import { errorToast, successToast } from "../components/ui/custom-toast";
@@ -510,7 +511,7 @@ const Profile = () => {
                     <h2 className="text-xl font-semibold">Fișă Medicală</h2>
                     <Button
                       onClick={handleDownloadPDF}
-                      variant="outline"
+                      variant="default"
                       disabled={loadingPDF}
                       className="flex items-center gap-2"
                     >
@@ -521,7 +522,7 @@ const Profile = () => {
                         </>
                       ) : (
                         <>
-                          <Download className="h-4 w-4" />
+                          <Download className="h-4 w-4 animate-pulse" />
                           Descarcă PDF
                         </>
                       )}
@@ -721,6 +722,7 @@ const Profile = () => {
                           htmlFor="file-upload"
                           className="cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90 text-center px-4 py-2 rounded-md"
                         >
+                          <Upload className="h-4 w-4 animate-pulse" />
                           {uploadingFile ? "Se încarcă..." : "Încarcă document"}
                         </Label>
                       </div>
@@ -783,7 +785,7 @@ const Profile = () => {
                                       handleDownloadFile(file.filename)
                                     }
                                   >
-                                    <Download className="h-4 w-4 mr-2" />
+                                    <Download className="h-4 w-4" />
                                     Descarcă
                                   </Button>
                                   <Button
@@ -794,7 +796,7 @@ const Profile = () => {
                                       setShowDeleteConfirm(true);
                                     }}
                                   >
-                                    <Trash2 className="h-4 w-4 mr-2" />
+                                    <Trash2 className="h-4 w-4" />
                                     Șterge
                                   </Button>
                                 </div>

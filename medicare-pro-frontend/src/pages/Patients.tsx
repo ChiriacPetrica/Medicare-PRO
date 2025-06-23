@@ -10,13 +10,12 @@ import { AnimatePresence, motion } from "framer-motion";
 
 const Patients = () => {
   const [patients, setPatients] = useState<User[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
     const fetchPatients = async () => {
-      setLoading(true);
       try {
         const data = await userService.getAllPatients();
         setPatients(data);
@@ -43,14 +42,13 @@ const Patients = () => {
   );
 
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence>
       <motion.div
-        key="patients"
+        className="container mx-auto px-4 py-8 min-h-screen"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -20 }}
         transition={{ duration: 0.3 }}
-        className="container mx-auto px-4 py-8 min-h-screen"
       >
         <div className="max-w-7xl mx-auto">
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -71,11 +69,8 @@ const Patients = () => {
             />
           </div>
 
-          <motion.div
-            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-            layout
-          >
-            {filteredPatients.map((patient, index) => {
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredPatients.map((patient) => {
               const createdAt = parseISO(patient.createdAt);
               const createdRelative = formatDistanceToNowStrict(createdAt, {
                 locale: ro,
@@ -85,12 +80,9 @@ const Patients = () => {
               const sex = patient.sex === "male" ? "Masculin" : "Feminin";
 
               return (
-                <motion.div
+                <div
                   key={patient._id}
                   onClick={() => navigate(`${patient._id}`)}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.05 }}
                   className="group cursor-pointer transition-all hover:shadow-lg hover:border-primary border rounded-xl bg-card p-6 space-y-6 text-left"
                 >
                   <div className="flex items-center gap-4">
@@ -135,10 +127,10 @@ const Patients = () => {
                       Atinge pentru mai multe detalii →
                     </p>
                   </div>
-                </motion.div>
+                </div>
               );
             })}
-          </motion.div>
+          </div>
         </div>
       </motion.div>
     </AnimatePresence>

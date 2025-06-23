@@ -27,17 +27,20 @@ export default function DoctorMessages() {
   }, []);
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <motion.div
+      className="p-6 max-w-6xl mx-auto"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      transition={{ duration: 0.3 }}
+    >
       <h2 className="text-2xl font-bold mb-6 text-white">Pacienți activi</h2>
       <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
-        {patients.map((patient, index) => (
-          <motion.div
+        {patients.map((patient) => (
+          <div
             key={patient._id}
             onClick={() => navigate(`/chat/${patient._id}`)}
             className="flex items-center p-4 rounded-xl bg-muted border hover:bg-muted/60 transition cursor-pointer shadow-md gap-4"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
           >
             <Avatar className="h-12 w-12 border-1">
               <AvatarImage src={patient.avatar} />
@@ -60,9 +63,9 @@ export default function DoctorMessages() {
                 {patient.email}
               </div>
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
-    </div>
+    </motion.div>
   );
 }

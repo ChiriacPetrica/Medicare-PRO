@@ -207,7 +207,6 @@ const getDoctorAppointments = async (req, res) => {
   }
 };
 
-// Update appointment status
 const updateAppointmentStatus = async (req, res) => {
   try {
     const { action, medication } = req.body;
@@ -221,12 +220,11 @@ const updateAppointmentStatus = async (req, res) => {
       if (medication) {
         appointment.medication = medication;
 
-        // 🆕 Adaugă medicamentul și în fișa medicală
         const medicalRecord = await MedicalRecord.findOne({
           userId: appointment.userId,
         });
         if (medicalRecord) {
-          medicalRecord.medications.push(medication.name); // doar numele medicamentului
+          medicalRecord.medications.push(medication.name);
           medicalRecord.lastUpdated = new Date();
           await medicalRecord.save();
         }
