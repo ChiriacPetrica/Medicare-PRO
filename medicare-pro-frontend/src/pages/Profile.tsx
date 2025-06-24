@@ -113,6 +113,30 @@ const Profile = () => {
     resolver: zodResolver(profileSchema),
   });
 
+  const handleAvatarUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+
+    setUploadingFile(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", files[0]);
+
+      const response = await api.post("/user/avatar", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+      updateUser({ ...user, avatar: response.data.url });
+      successToast("Avatar actualizat cu succes!");
+    } catch (error) {
+      errorToast("Eroare la încărcarea avatarului");
+    } finally {
+      setUploadingFile(false);
+    }
+  };
+
   useEffect(() => {
     const loadFullProfile = async () => {
       try {
@@ -423,9 +447,21 @@ const Profile = () => {
                           </AvatarFallback>
                         )}
                       </Avatar>
-                      <div className="absolute inset-0 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer">
+                      <div
+                        onClick={() =>
+                          document.getElementById("avatar-upload")?.click()
+                        }
+                        className="absolute inset-0 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer"
+                      >
                         <Pencil className="h-6 w-6 text-white" />
                       </div>
+                      <input
+                        id="avatar-upload"
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={handleAvatarUpload}
+                      />
                     </div>
                   </div>
 

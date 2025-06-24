@@ -286,6 +286,81 @@ router.post(
   }
 );
 
+// UPLOAD avatar image
+router.post("/avatar", protect, upload.single("file"), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ message: "No file uploaded" });
+
+    const bucket = new GridFSBucket(mongoose.connection.db, {
+      bucketName: "avatars",
+    });
+
+    const readableStream = Readable.from(req.file.buffer);
+    const filename = `avatar-${req.user._id}-${Date.now()}-${
+      req.file.originalname
+    }`;
+
+    const uploadStream = bucket.openUploadStream(filename, {
+      contentType: req.file.mimetype,
+      metadata: {
+        userId: req.user._id,
+        originalName: req.file.originalname,
+        type: "avatar",
+      },
+    });
+
+    readableStream
+      .pipe(uploadStream)
+      .on("error", (err) => {
+        console.error("Avatar upload error:", err);
+        res.status(500).json({ message: "Upload failed" });
+      })
+      .on("finish", async () => {
+        const baseUrl = "https://medicare-pro.onrender.com";
+        const avatarUrl = `${baseUrl}/api/user/avatar/${uploadStream.id}`;
+        await User.findByIdAndUpdate(req.user._id, { avatar: avatarUrl });
+
+        res.status(201).json({
+          message: "Avatar uploaded",
+          url: avatarUrl,
+        });
+      });
+  } catch (err) {
+    console.error("Upload avatar error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+router.get("/avatar/:id", async (req, res) => {
+  try {
+    const fileId = new mongoose.Types.ObjectId(req.params.id);
+
+    const bucket = new GridFSBucket(mongoose.connection.db, {
+      bucketName: "avatars",
+    });
+
+    const files = await bucket.find({ _id: fileId }).toArray();
+    if (!files || files.length === 0) {
+      return res.status(404).json({ message: "Avatar not found" });
+    }
+
+    const file = files[0];
+    res.set("Content-Type", file.contentType || "image/jpeg"); // fallback sigur
+
+    const downloadStream = bucket.openDownloadStream(fileId);
+
+    downloadStream
+      .on("error", (err) => {
+        console.error("Download error:", err);
+        res.status(500).json({ message: "Download error" });
+      })
+      .pipe(res);
+  } catch (err) {
+    console.error("Server error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 router.get("/:id", protect, async (req, res) => {
   try {
     const user = await User.findById(req.params.id).select("-password");

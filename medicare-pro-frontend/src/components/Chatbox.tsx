@@ -4,6 +4,7 @@ import { Input } from "../components/ui/input";
 import { Button } from "../components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
 import { format } from "date-fns";
+import { useAuth } from "../context/AuthContext";
 
 type UserPreview = {
   _id: string;
@@ -28,6 +29,7 @@ export function ChatBox({
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const [loadingMessages, setLoadingMessages] = useState(true);
   const [isFirstLoad, setIsFirstLoad] = useState(true);
+  const { user } = useAuth();
 
   if (!currentUserId || !receiverId) {
     return (
@@ -137,8 +139,20 @@ export function ChatBox({
                 </div>
               </div>
               {isOwn && (
-                <Avatar className="h-8 w-8 border-1">
-                  <AvatarFallback>Tu</AvatarFallback>
+                <Avatar className="border-1">
+                  <AvatarImage
+                    src={user?.avatar}
+                    alt=""
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                  {!user?.avatar && (
+                    <AvatarFallback>
+                      {user?.firstName[0]}
+                      {user?.lastName[0]}
+                    </AvatarFallback>
+                  )}
                 </Avatar>
               )}
             </div>
