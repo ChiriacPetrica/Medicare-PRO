@@ -90,7 +90,7 @@ export function ChatBox({
       {/* Header cu info */}
       {receiverInfo && (
         <div className="flex items-center gap-3 mb-4 border-b pb-2">
-          <Avatar className="border-1">
+          <Avatar className="border-1 h-12 w-12">
             <AvatarImage src={receiverInfo.avatar} />
             <AvatarFallback>
               {receiverInfo.firstName[0]}
@@ -118,7 +118,7 @@ export function ChatBox({
               }`}
             >
               {!isOwn && (
-                <Avatar className="border-1">
+                <Avatar className="border-1 h-12 w-12">
                   <AvatarImage src={receiverInfo?.avatar} />
                   <AvatarFallback>
                     {receiverInfo?.firstName[0]}
@@ -139,7 +139,7 @@ export function ChatBox({
                 </div>
               </div>
               {isOwn && (
-                <Avatar className="border-1">
+                <Avatar className="border-1 h-12 w-12">
                   <AvatarImage
                     src={user?.avatar}
                     alt=""
