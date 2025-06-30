@@ -257,16 +257,13 @@ router.post(
         bucketName: "medicalFiles",
       });
       const readableStream = Readable.from(req.file.buffer);
-      const uploadStream = bucket.openUploadStream(
-        `${Date.now()}-${req.file.originalname}`,
-        {
-          metadata: {
-            userId: req.user._id,
-            originalName: req.file.originalname,
-            type: "medicalRecord",
-          },
-        }
-      );
+      const uploadStream = bucket.openUploadStream(`${req.file.originalname}`, {
+        metadata: {
+          userId: req.user._id,
+          originalName: req.file.originalname,
+          type: "medicalRecord",
+        },
+      });
 
       readableStream
         .pipe(uploadStream)
