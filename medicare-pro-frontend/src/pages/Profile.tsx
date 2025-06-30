@@ -800,11 +800,11 @@ const Profile = () => {
                             .map((file) => (
                               <div
                                 key={file.filename}
-                                className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 border rounded-lg gap-3"
+                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border rounded-xl shadow-sm bg-white dark:bg-[#0f172a] hover:shadow-md transition-all duration-200"
                               >
-                                <div className="flex flex-col">
-                                  <p className="font-medium break-all">
-                                    {file.filename}
+                                <div className="flex flex-col gap-1">
+                                  <p className="font-semibold text-gray-800 dark:text-white break-all">
+                                    📄 {file.filename}
                                   </p>
                                   <p className="text-sm text-muted-foreground">
                                     Încărcat:{" "}
@@ -813,10 +813,11 @@ const Profile = () => {
                                     ).toLocaleDateString("ro-RO")}
                                   </p>
                                 </div>
+
                                 <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                                   <Button
                                     variant="outline"
-                                    className="w-full sm:w-auto"
+                                    className="w-full sm:w-auto flex items-center gap-2"
                                     onClick={() =>
                                       handleDownloadFile(file.filename)
                                     }
@@ -824,9 +825,10 @@ const Profile = () => {
                                     <Download className="h-4 w-4" />
                                     Descarcă
                                   </Button>
+
                                   <Button
                                     variant="destructive"
-                                    className="w-full sm:w-auto"
+                                    className="w-full sm:w-auto flex items-center gap-2"
                                     onClick={() => {
                                       setFileToDelete(file.filename);
                                       setShowDeleteConfirm(true);
