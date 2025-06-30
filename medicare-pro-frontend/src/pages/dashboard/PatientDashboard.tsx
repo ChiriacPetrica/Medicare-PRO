@@ -9,6 +9,7 @@ import { Calendar, Stethoscope, FileText, AlertCircle } from "lucide-react";
 import { appointmentService } from "../../services/appointment";
 import { errorToast } from "../../components/ui/custom-toast";
 import { useAuth } from "../../context/AuthContext";
+import { VirtualAssistantModal } from "../../components/VirtualAssistantModal";
 import { api } from "../../lib/api";
 import {
   Table,
@@ -133,6 +134,7 @@ const PatientDashboard: React.FC = () => {
 
   return (
     <AnimatePresence mode="wait">
+      <VirtualAssistantModal />
       <motion.div
         key="patients"
         initial={{ opacity: 0, y: 20 }}
