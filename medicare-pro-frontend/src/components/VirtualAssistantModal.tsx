@@ -92,7 +92,7 @@ export function VirtualAssistantModal() {
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                "Consultă Dr. Sana"
+                "Consultă Sana"
               )}
             </Button>
 
@@ -107,7 +107,7 @@ export function VirtualAssistantModal() {
                 }}
                 className="text-sm italic text-gray-600 dark:text-gray-400"
               >
-                Doctorul se gândește...
+                Sana se gândește...
               </motion.p>
             )}
 
