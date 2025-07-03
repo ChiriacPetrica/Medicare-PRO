@@ -6,7 +6,7 @@ const {
   startOfDay,
   endOfDay,
   parseISO,
-  zonedTimeToUtc,
+  isToday,
 } = require("date-fns");
 const { toZonedTime, fromZonedTime } = require("date-fns-tz");
 
@@ -19,7 +19,6 @@ const getDoctors = async (req, res) => {
     res.status(500).json({ message: "Error fetching doctors" });
   }
 };
-const { isToday } = require("date-fns");
 
 const getAvailableSlots = async (req, res) => {
   try {
@@ -30,10 +29,9 @@ const getAvailableSlots = async (req, res) => {
       return res.status(400).json({ message: "Date is required" });
     }
 
-    const selectedDate = parseISO(date); // ex: 2025-07-03
+    const selectedDate = parseISO(date); // Format: 'YYYY-MM-DD'
     const timeZone = "Europe/Bucharest";
 
-    // Ora actuală în RO (UTC +3)
     const nowUTC = new Date();
     const nowInRO = toZonedTime(nowUTC, timeZone);
 
@@ -64,9 +62,11 @@ const getAvailableSlots = async (req, res) => {
           "0"
         )}:${String(minute).padStart(2, "0")}:00`;
         const localDate = new Date(localTimeString);
-        const slotTime = fromZonedTime(localDate, timeZone); // convertim ora RO → UTC
+        const slotTime = fromZonedTime(localDate, timeZone); // RO → UTC
 
-        if (isToday(selectedDate) && slotTime <= nowUTC) continue;
+        const slotTimeInRO = toZonedTime(slotTime, timeZone); // UTC → RO pentru comparație
+
+        if (isToday(selectedDate) && slotTimeInRO <= nowInRO) continue;
 
         const startTime = slotTime;
         const endTime = addMinutes(startTime, slotDuration);
