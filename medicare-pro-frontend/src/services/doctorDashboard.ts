@@ -17,38 +17,38 @@ export interface DashboardData {
 // Mock data for development
 const mockDashboardData: DashboardData = {
   programari: {
-    today: 8,
-    total: 56,
+    today: 4,
+    total: 10,
     byDay: [
-      { name: "Luni", programari: 4 },
+      { name: "Luni", programari: 2 },
       { name: "Marți", programari: 3 },
-      { name: "Miercuri", programari: 5 },
+      { name: "Miercuri", programari: 1 },
       { name: "Joi", programari: 2 },
-      { name: "Vineri", programari: 6 },
+      { name: "Vineri", programari: 3 },
     ],
   },
   patients: {
-    total: 42,
+    total: 4,
     demographics: [
-      { name: "18-30", value: 20 },
-      { name: "31-45", value: 35 },
-      { name: "46-60", value: 20 },
-      { name: "60+", value: 20 },
+      { name: "18-30", value: 3 },
+      { name: "31-45", value: 1 },
+      { name: "46-60", value: 1 },
+      { name: "60+", value: 0 },
     ],
   },
   conditions: [
-    { name: "Hipertensiune", value: 30 },
-    { name: "Diabet", value: 25 },
-    { name: "Gripă", value: 20 },
-    { name: "Altele", value: 25 },
+    { name: "Hipertensiune", value: 1 },
+    { name: "Diabet", value: 1 },
+    { name: "Gripă", value: 1 },
+    { name: "Altele", value: 1 },
   ],
   prescriptions: [
-    { month: "Ian", prescriptions: 45 },
-    { month: "Feb", prescriptions: 52 },
-    { month: "Mar", prescriptions: 48 },
-    { month: "Apr", prescriptions: 61 },
-    { month: "Mai", prescriptions: 55 },
-    { month: "Iun", prescriptions: 58 },
+    { month: "Ian", prescriptions: 1 },
+    { month: "Feb", prescriptions: 1 },
+    { month: "Mar", prescriptions: 2 },
+    { month: "Apr", prescriptions: 1 },
+    { month: "Mai", prescriptions: 4 },
+    { month: "Iun", prescriptions: 1 },
   ],
 };
 

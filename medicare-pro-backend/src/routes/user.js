@@ -260,7 +260,7 @@ router.post(
       const uploadStream = bucket.openUploadStream(`${req.file.originalname}`, {
         metadata: {
           userId: req.user._id,
-          originalName: req.file.originalname,
+          originalName: req.file.originalname,  
           type: "medicalRecord",
         },
       });
