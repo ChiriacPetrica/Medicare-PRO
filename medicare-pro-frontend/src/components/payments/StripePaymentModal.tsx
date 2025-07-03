@@ -28,7 +28,7 @@ const StripePaymentModal = ({ appointmentId, onPaid }: Props) => {
           Plătește
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold mb-2">
             Plătește 50 RON
