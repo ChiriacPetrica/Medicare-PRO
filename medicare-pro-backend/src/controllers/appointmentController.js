@@ -1,7 +1,13 @@
 const Appointment = require("../models/Appointment");
 const User = require("../models/User");
 const MedicalRecord = require("../models/MedicalRecord");
-const { addMinutes, startOfDay, endOfDay, parseISO } = require("date-fns");
+const {
+  addMinutes,
+  startOfDay,
+  endOfDay,
+  parseISO,
+  zonedTimeToUtc,
+} = require("date-fns");
 const { toZonedTime, fromZonedTime } = require("date-fns-tz");
 
 const getDoctors = async (req, res) => {
@@ -24,9 +30,12 @@ const getAvailableSlots = async (req, res) => {
       return res.status(400).json({ message: "Date is required" });
     }
 
-    const selectedDate = parseISO(date);
+    const selectedDate = parseISO(date); // ex: 2025-07-03
     const timeZone = "Europe/Bucharest";
-    const nowInRO = toZonedTime(new Date(), timeZone);
+
+    // Ora actuală în RO (UTC +3)
+    const nowUTC = new Date();
+    const nowInRO = toZonedTime(nowUTC, timeZone);
 
     const startOfSelectedDay = startOfDay(selectedDate);
     const endOfSelectedDay = endOfDay(selectedDate);
@@ -50,13 +59,14 @@ const getAvailableSlots = async (req, res) => {
 
     for (let hour = startHour; hour < endHour; hour++) {
       for (let minute = 0; minute < 60; minute += slotDuration) {
-        const localTimeString = `${date} ${String(hour).padStart(
+        const localTimeString = `${date}T${String(hour).padStart(
           2,
           "0"
         )}:${String(minute).padStart(2, "0")}:00`;
-        const slotTime = fromZonedTime(localTimeString, "Europe/Bucharest");
+        const localDate = new Date(localTimeString);
+        const slotTime = fromZonedTime(localDate, timeZone); // convertim ora RO → UTC
 
-        if (isToday(selectedDate) && slotTime <= nowInRO) continue;
+        if (isToday(selectedDate) && slotTime <= nowUTC) continue;
 
         const startTime = slotTime;
         const endTime = addMinutes(startTime, slotDuration);
@@ -76,11 +86,10 @@ const getAvailableSlots = async (req, res) => {
       }
     }
 
-    res.set("Cache-Control", "no-store");
-    res.json(slots);
+    return res.json(slots);
   } catch (error) {
-    console.error("Error fetching available slots:", error);
-    res.status(500).json({ message: "Error fetching available slots" });
+    console.error("Error in getAvailableSlots:", error);
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
