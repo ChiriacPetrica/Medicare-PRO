@@ -53,10 +53,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setError(
-          err.response?.data?.message || "Date de autentificare invalide"
+          err.response?.data?.message || "Invalid login credentials"
         );
       } else {
-        setError("Date de autentificare invalide");
+        setError("Invalid login credentials");
       }
       throw err;
     }
@@ -69,9 +69,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       setUser(response.user);
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        setError(err.response?.data?.message || "Înregistrarea a eșuat");
+        setError(err.response?.data?.message || "Registration failed");
       } else {
-        setError("Înregistrarea a eșuat");
+        setError("Registration failed");
       }
       throw err;
     }

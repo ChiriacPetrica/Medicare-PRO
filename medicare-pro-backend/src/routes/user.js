@@ -342,7 +342,7 @@ router.get("/avatar/:id", async (req, res) => {
     }
 
     const file = files[0];
-    res.set("Content-Type", file.contentType || "image/jpeg"); // fallback sigur
+    res.set("Content-Type", file.contentType || "image/jpeg"); // safe fallback
 
     const downloadStream = bucket.openDownloadStream(fileId);
 
@@ -438,84 +438,84 @@ router.get("/medical-record/pdf", protect, async (req, res) => {
     }).populate("userId"); // Assuming userId is a reference to the User model
 
     if (!record) {
-      return res.status(404).json({ message: "Fisa medicala nu exista" });
+      return res.status(404).json({ message: "Medical record does not exist" });
     }
 
     const user = record.userId; // Access the user information
 
     res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", "inline; filename=fisa-medicala.pdf");
+    res.setHeader("Content-Disposition", "inline; filename=medical-record.pdf");
 
     const doc = new PDFDocument({ margin: 50 });
     doc.pipe(res);
 
-    // === Antet ===
+    // === Header ===
     doc
       .fontSize(18)
       .fillColor("#000")
-      .text("Fisa Medicala", { align: "center" })
+      .text("Medical Record", { align: "center" })
       .moveDown(0.5);
 
     doc
       .fontSize(12)
       .fillColor("#444")
-      .text(`Data generarii: ${new Date().toLocaleDateString("ro-RO")}`, {
+      .text(`Generated on: ${new Date().toLocaleDateString("en-GB")}`, {
         align: "right",
       })
       .moveDown(1.5);
 
-    // === Sectiune: Informatii de baza ===
+    // === Section: Basic information ===
     doc
       .fontSize(14)
       .fillColor("#000")
-      .text("1. Informatii de baza", { underline: true })
+      .text("1. Basic information", { underline: true })
       .moveDown(0.8);
 
     // Add user information
     doc
       .fontSize(12)
-      .text(`Nume: ${user.firstName}`)
-      .text(`Prenume: ${user.lastName}`) // Assuming user has a 'name' field
-      .text(`CNP: ${user.cnp}`) // Assuming user has a 'cnp' field
-      .text(`Varsta: ${record.age} ani`) // Assuming user has an 'age' field
-      .text(`Grupa sanguina: ${record.bloodType}`)
-      .text(`Greutate: ${record.weight} kg`)
-      .text(`Inaltime: ${record.height} cm`)
+      .text(`First name: ${user.firstName}`)
+      .text(`Last name: ${user.lastName}`)
+      .text(`Personal ID (CNP): ${user.cnp}`)
+      .text(`Age: ${record.age} years`)
+      .text(`Blood type: ${record.bloodType}`)
+      .text(`Weight: ${record.weight} kg`)
+      .text(`Height: ${record.height} cm`)
       .moveDown(1.2);
 
-    // === Sectiune: Istoric medical ===
+    // === Section: Medical history ===
     doc
       .fontSize(14)
-      .text("2. Istoric medical", { underline: true })
+      .text("2. Medical history", { underline: true })
       .moveDown(0.8);
 
     doc
       .fontSize(12)
-      .text(`Alergii: ${record.allergies?.join(", ") || "N/A"}`)
+      .text(`Allergies: ${record.allergies?.join(", ") || "N/A"}`)
       .text(
-        `Afectiuni cronice: ${record.chronicConditions?.join(", ") || "N/A"}`
+        `Chronic conditions: ${record.chronicConditions?.join(", ") || "N/A"}`
       )
       .text(
-        `Interventii chirurgicale: ${record.surgeries?.join(", ") || "N/A"}`
+        `Surgeries: ${record.surgeries?.join(", ") || "N/A"}`
       )
       .text(
-        `Medicamente administrate: ${record.medications?.join(", ") || "N/A"}`
+        `Medications: ${record.medications?.join(", ") || "N/A"}`
       )
       .moveDown(1.2);
 
-    // === Sectiune: Observatii ===
+    // === Section: Notes ===
     doc
       .fontSize(14)
-      .text("3. Observatii generale", { underline: true })
+      .text("3. General notes", { underline: true })
       .moveDown(0.8);
 
     doc
       .fontSize(12)
-      .text(`Observatii: ${record.observations || "N/A"}`)
+      .text(`Notes: ${record.observations || "N/A"}`)
       .text(
-        `Ultima actualizare: ${
+        `Last updated: ${
           record.lastUpdated
-            ? new Date(record.lastUpdated).toLocaleDateString("ro-RO")
+            ? new Date(record.lastUpdated).toLocaleDateString("en-GB")
             : "N/A"
         }`
       )
@@ -526,19 +526,19 @@ router.get("/medical-record/pdf", protect, async (req, res) => {
       .fontSize(10)
       .fillColor("gray")
       .text(
-        "Acest document este generat automat din sistemul informatic Medicare PRO si are caracter informativ.",
+        "This document was generated automatically by the Medicare PRO system and is for information only.",
         { align: "center" }
       )
       .moveDown(0.3)
       .text(
-        "Nu este valabil fara semnatura si stampila unei unitati medicale autorizate.",
+        "It is not valid without the signature and stamp of an authorized medical facility.",
         { align: "center" }
       );
 
     doc.end();
   } catch (err) {
-    console.error("Eroare la generarea PDF:", err);
-    res.status(500).json({ message: "Eroare server" });
+    console.error("Error generating PDF:", err);
+    res.status(500).json({ message: "Server error" });
   }
 });
 

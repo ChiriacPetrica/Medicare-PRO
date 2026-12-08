@@ -56,7 +56,7 @@ export default function Login() {
         <Card className="w-full max-w-md border-border/50 bg-white/95 shadow-lg">
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl text-center text-gray-900">
-              Autentificare
+              Log in
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -76,7 +76,7 @@ export default function Login() {
                           <Input
                             {...field}
                             type="email"
-                            placeholder="nume@exemplu.com"
+                            placeholder="name@example.com"
                             className="border-border focus:border-primary/50 focus:ring-primary/10 bg-white text-gray-900 placeholder:text-gray-500"
                           />
                         </FormControl>
@@ -91,14 +91,14 @@ export default function Login() {
                       <FormItem>
                         <div className="flex justify-between">
                           <FormLabel className="text-gray-900">
-                            Parolă
+                            Password
                           </FormLabel>
                           <FormLabel className="text-gray-900">
                             <a
                               href="#"
                               className="font-semibold text-primary hover:text-primary/80 transition-colors"
                             >
-                              Ai uitat parola?
+                              Forgot your password?
                             </a>
                           </FormLabel>
                         </div>
@@ -136,7 +136,7 @@ export default function Login() {
                   {isLoading && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Autentificare
+                  Log in
                 </Button>
                 {error && (
                   <Alert variant="destructive">
@@ -144,12 +144,12 @@ export default function Login() {
                   </Alert>
                 )}
                 <p className="text-center text-sm text-gray-600">
-                  Nu ai cont?{" "}
+                  Don't have an account?{" "}
                   <Link
                     to="/register"
                     className="font-semibold text-primary hover:text-primary/80 transition-colors"
                   >
-                    Înregistrare
+                    Register
                   </Link>
                 </p>
               </form>

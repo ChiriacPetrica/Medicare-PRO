@@ -23,7 +23,7 @@ export interface Appointment {
   };
   startTime: string;
   endTime: string;
-  status: "confirmată" | "finalizată" | "anulată";
+  status: "confirmed" | "completed" | "cancelled";
   medication?: Medication;
   isPaid: boolean;
   paidAt: Date | null;

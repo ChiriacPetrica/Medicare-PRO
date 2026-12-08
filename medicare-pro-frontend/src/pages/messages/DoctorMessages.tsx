@@ -8,7 +8,7 @@ import {
   AvatarImage,
 } from "../../components/ui/avatar";
 import { Badge } from "../../components/ui/badge";
-import { motion } from "framer-motion"; // 💡 adăugat
+import { motion } from "framer-motion";
 
 export default function DoctorMessages() {
   const [patients, setPatients] = useState<User[]>([]);
@@ -34,7 +34,7 @@ export default function DoctorMessages() {
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.3 }}
     >
-      <h2 className="text-2xl font-bold mb-6 text-white">Pacienți activi</h2>
+      <h2 className="text-2xl font-bold mb-6 text-white">Active patients</h2>
       <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
         {patients.map((patient) => (
           <div
@@ -56,7 +56,7 @@ export default function DoctorMessages() {
                   {patient.firstName} {patient.lastName}
                 </div>
                 <Badge variant="outline" className="text-xs px-2">
-                  {patient.sex === "male" ? "Masculin" : "Feminin"}
+                  {patient.sex === "male" ? "Male" : "Female"}
                 </Badge>
               </div>
               <div className="text-sm text-gray-400 truncate">

@@ -6,7 +6,7 @@ const Footer = () => {
     <footer className="bg-background border-t py-6 mt-8">
       <div className="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
         <div className="text-center md:text-left text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Medicare PRO. Toate drepturile rezervate.
+          © {new Date().getFullYear()} Medicare PRO. All rights reserved.
         </div>
 
         <Separator className="my-4 md:hidden" />

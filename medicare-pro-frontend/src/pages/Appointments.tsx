@@ -29,12 +29,12 @@ const Appointments: React.FC = () => {
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-foreground">
-              {isDoctor ? "Programări" : "Programări medicale"}
+              {isDoctor ? "Appointments" : "Medical appointments"}
             </h1>
             <p className="text-muted-foreground mt-2">
               {isDoctor
-                ? "Gestionează programările pacienților"
-                : "Vezi programările tale sau programează o nouă consultație"}
+                ? "Manage patient appointments"
+                : "See your appointments or book a new consultation"}
             </p>
           </div>
 
@@ -45,11 +45,11 @@ const Appointments: React.FC = () => {
               <TabsList>
                 <TabsTrigger value="book" className="flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
-                  Programează
+                  Book
                 </TabsTrigger>
                 <TabsTrigger value="list" className="flex items-center gap-2">
                   <List className="h-4 w-4" />
-                  Programările mele
+                  My appointments
                 </TabsTrigger>
               </TabsList>
 

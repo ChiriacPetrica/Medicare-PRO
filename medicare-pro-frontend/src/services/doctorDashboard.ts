@@ -1,10 +1,10 @@
 import { api } from "../lib/api";
 
 export interface DashboardData {
-  programari: {
+  appointments: {
     today: number;
     total: number;
-    byDay: Array<{ name: string; programari: number }>;
+    byDay: Array<{ name: string; appointments: number }>;
   };
   patients: {
     total: number;
@@ -16,15 +16,15 @@ export interface DashboardData {
 
 // Mock data for development
 const mockDashboardData: DashboardData = {
-  programari: {
+  appointments: {
     today: 4,
     total: 10,
     byDay: [
-      { name: "Luni", programari: 2 },
-      { name: "Marți", programari: 3 },
-      { name: "Miercuri", programari: 1 },
-      { name: "Joi", programari: 2 },
-      { name: "Vineri", programari: 3 },
+      { name: "Monday", appointments: 2 },
+      { name: "Tuesday", appointments: 3 },
+      { name: "Wednesday", appointments: 1 },
+      { name: "Thursday", appointments: 2 },
+      { name: "Friday", appointments: 3 },
     ],
   },
   patients: {
@@ -37,18 +37,18 @@ const mockDashboardData: DashboardData = {
     ],
   },
   conditions: [
-    { name: "Hipertensiune", value: 1 },
-    { name: "Diabet", value: 1 },
-    { name: "Gripă", value: 1 },
-    { name: "Altele", value: 1 },
+    { name: "Hypertension", value: 1 },
+    { name: "Diabetes", value: 1 },
+    { name: "Flu", value: 1 },
+    { name: "Other", value: 1 },
   ],
   prescriptions: [
-    { month: "Ian", prescriptions: 1 },
+    { month: "Jan", prescriptions: 1 },
     { month: "Feb", prescriptions: 1 },
     { month: "Mar", prescriptions: 2 },
     { month: "Apr", prescriptions: 1 },
-    { month: "Mai", prescriptions: 4 },
-    { month: "Iun", prescriptions: 1 },
+    { month: "May", prescriptions: 4 },
+    { month: "Jun", prescriptions: 1 },
   ],
 };
 

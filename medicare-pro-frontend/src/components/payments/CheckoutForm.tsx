@@ -24,7 +24,7 @@ const CheckoutForm = ({ appointmentId, onClose, onPaid }: Props) => {
 
         setClientSecret(res.data.clientSecret);
       } catch (err) {
-        console.error("❌ Eroare la fetch clientSecret", err);
+        console.error("❌ Error fetching clientSecret", err);
       }
     };
 
@@ -45,16 +45,16 @@ const CheckoutForm = ({ appointmentId, onClose, onPaid }: Props) => {
     });
 
     if (result.error) {
-      errorToast(result.error.message || "Plata a eșuat.");
+      errorToast(result.error.message || "Payment failed.");
     } else if (result.paymentIntent?.status === "succeeded") {
-      successToast("Plata a fost efectuată cu succes!");
+      successToast("Payment completed successfully!");
 
       try {
         await api.patch(`/payment/mark-paid/${appointmentId}`);
         onClose();
         onPaid();
       } catch (error) {
-        console.error("Eroare la marcarea programării ca plătită:", error);
+        console.error("Error marking the appointment as paid:", error);
       }
     }
 
@@ -88,7 +88,7 @@ const CheckoutForm = ({ appointmentId, onClose, onPaid }: Props) => {
         />
       </div>
       <Button type="submit" disabled={!stripe || loading} className="w-full">
-        {loading ? "Se procesează..." : "Plătește acum"}
+        {loading ? "Processing..." : "Pay now"}
       </Button>
     </form>
   );

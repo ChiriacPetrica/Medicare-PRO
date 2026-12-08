@@ -88,7 +88,7 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
           observations: recordRes.data.observations || "",
         });
       } catch (err) {
-        console.error("Eroare la încărcare:", err);
+        console.error("Error loading:", err);
       } finally {
         setLoadingInitialData(false);
       }
@@ -120,10 +120,10 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
         medications: parseField(pendingData.medications),
       });
 
-      successToast("Fișa medicală a fost salvată cu succes!");
+      successToast("Medical record saved successfully!");
     } catch (error) {
-      console.error("Eroare la salvarea fișei medicale:", error);
-      errorToast("Eroare la salvarea fișei medicale");
+      console.error("Error saving medical record:", error);
+      errorToast("Error saving medical record");
     } finally {
       setIsLoading(false);
       setShowConfirm(false);
@@ -131,11 +131,11 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
   };
 
   const fields: [FormFieldNames, string][] = [
-    ["allergies", "Alergii"],
-    ["chronicConditions", "Afecțiuni cronice"],
-    ["surgeries", "Intervenții chirurgicale"],
-    ["medications", "Medicamente"],
-    ["observations", "Observații"],
+    ["allergies", "Allergies"],
+    ["chronicConditions", "Chronic conditions"],
+    ["surgeries", "Surgeries"],
+    ["medications", "Medications"],
+    ["observations", "Notes"],
   ];
 
   return (
@@ -145,7 +145,7 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
           <div className="flex justify-center items-center h-64">
             <Loader className="h-6 w-6 animate-spin text-primary" />
             <span className="ml-2 text-sm text-muted-foreground">
-              Se încarcă fișa medicală...
+              Loading medical record...
             </span>
           </div>
         ) : (
@@ -157,7 +157,7 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Grupa de sânge</Label>
+                    <Label>Blood type</Label>
                     <Select
                       value={form.watch("bloodType") as BloodType}
                       onValueChange={(value: BloodType) =>
@@ -165,7 +165,7 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
                       }
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Selectează grupa" />
+                        <SelectValue placeholder="Select blood type" />
                       </SelectTrigger>
                       <SelectContent>
                         {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
@@ -179,7 +179,7 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Greutate (kg)</Label>
+                    <Label>Weight (kg)</Label>
                     <Input
                       type="number"
                       {...form.register("weight", { valueAsNumber: true })}
@@ -189,14 +189,14 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Varsta</Label>
+                    <Label>Age</Label>
                     <Input
                       type="number"
                       {...form.register("age", { valueAsNumber: true })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Înălțime (cm)</Label>
+                    <Label>Height (cm)</Label>
                     <Input
                       type="number"
                       {...form.register("height", { valueAsNumber: true })}
@@ -210,7 +210,7 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
                   </div>
                 ))}
                 <Button type="submit" disabled={isLoading} className="w-full">
-                  {isLoading ? "Se salvează..." : "Salvează fișa medicală"}
+                  {isLoading ? "Saving..." : "Save medical record"}
                 </Button>
               </form>
             </CardContent>
@@ -220,9 +220,9 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
         <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Confirmare salvare</DialogTitle>
+              <DialogTitle>Confirm save</DialogTitle>
               <DialogDescription>
-                Ești sigur că dorești să salvezi modificările?
+                Are you sure you want to save your changes?
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -231,10 +231,10 @@ const EditMedicalRecord = ({ userId }: { userId: string }) => {
                 onClick={() => setShowConfirm(false)}
                 disabled={isLoading}
               >
-                Anulează
+                Cancel
               </Button>
               <Button onClick={confirmSubmit} disabled={isLoading}>
-                {isLoading ? "Se salvează..." : "Confirmă"}
+                {isLoading ? "Saving..." : "Confirm"}
               </Button>
             </DialogFooter>
           </DialogContent>

@@ -34,7 +34,7 @@ export function ChatBox({
   if (!currentUserId || !receiverId) {
     return (
       <div className="p-4 text-center text-muted-foreground">
-        Se încarcă utilizatorii...
+        Loading users...
       </div>
     );
   }
@@ -80,14 +80,14 @@ export function ChatBox({
   if (loadingMessages) {
     return (
       <div className="p-4 text-center text-muted-foreground">
-        Se încarcă mesajele...
+        Loading messages...
       </div>
     );
   }
 
   return (
     <div className="border rounded-xl p-4 w-full bg-sidebar shadow flex flex-col max-h-[85vh]">
-      {/* Header cu info */}
+      {/* Header with info */}
       {receiverInfo && (
         <div className="flex items-center gap-3 mb-4 border-b pb-2">
           <Avatar className="border-1 h-12 w-12">
@@ -106,7 +106,7 @@ export function ChatBox({
         </div>
       )}
 
-      {/* Lista mesaje */}
+      {/* Message list */}
       <div className="overflow-y-auto flex-1 space-y-3 pr-1 mb-4">
         {messages.map((msg) => {
           const isOwn = msg.senderId === currentUserId;
@@ -166,10 +166,10 @@ export function ChatBox({
         <Input
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}
-          placeholder="Scrie un mesaj..."
+          placeholder="Write a message..."
           onKeyDown={(e) => e.key === "Enter" && handleSend()}
         />
-        <Button onClick={handleSend}>Trimite</Button>
+        <Button onClick={handleSend}>Send</Button>
       </div>
     </div>
   );

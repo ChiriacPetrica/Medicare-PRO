@@ -8,9 +8,9 @@ const Unauthorized = () => {
     <div className="flex flex-col items-center justify-center min-h-screen gap-4">
       <h1 className="text-4xl font-bold">Acces neautorizat</h1>
       <p className="text-xl text-muted-foreground">
-        Trebuie să fii autentificat pentru a accesa această pagină
+        You must be logged in to access this page
       </p>
-      <Button onClick={() => navigate("/login")}>Autentificare</Button>
+      <Button onClick={() => navigate("/login")}>Log in</Button>
     </div>
   );
 };

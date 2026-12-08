@@ -18,38 +18,38 @@ import { z } from "zod";
 export const registerSchema = z
   .object({
     email: z
-      .string({ required_error: "Adresa de email este obligatorie" })
-      .email("Adresa de email nu este validă"),
+      .string({ required_error: "Email address is required" })
+      .email("Email address is not valid"),
     password: z
-      .string({ required_error: "Parola este obligatorie" })
-      .min(6, "Parola trebuie să aibă cel puțin 6 caractere")
-      .max(50, "Parola nu poate depăși 50 de caractere"),
+      .string({ required_error: "Password is required" })
+      .min(6, "Password must be at least 6 characters")
+      .max(50, "Password cannot exceed 50 characters"),
     confirmPassword: z.string({
-      required_error: "Confirmarea parolei este obligatorie",
+      required_error: "Password confirmation is required",
     }),
     firstName: z
-      .string({ required_error: "Numele este obligatoriu" })
-      .min(2, "Numele trebuie să aibă cel puțin 2 caractere")
-      .max(50, "Numele nu poate depăși 50 de caractere"),
+      .string({ required_error: "First name is required" })
+      .min(2, "First name must be at least 2 characters")
+      .max(50, "First name cannot exceed 50 characters"),
     lastName: z
-      .string({ required_error: "Prenumele este obligatoriu" })
-      .min(2, "Prenumele trebuie să aibă cel puțin 2 caractere")
-      .max(50, "Prenumele nu poate depăși 50 de caractere"),
+      .string({ required_error: "Last name is required" })
+      .min(2, "Last name must be at least 2 characters")
+      .max(50, "Last name cannot exceed 50 characters"),
     cnp: z
-      .string({ required_error: "CNP-ul este obligatoriu" })
-      .length(13, "CNP-ul trebuie să aibă exact 13 caractere")
-      .regex(/^\d+$/, "CNP-ul trebuie să conțină doar cifre"),
+      .string({ required_error: "CNP is required" })
+      .length(13, "CNP must be exactly 13 characters")
+      .regex(/^\d+$/, "CNP must contain digits only"),
 
     age: z
-      .number({ required_error: "Vârsta este obligatorie" })
-      .min(14, "Trebuie să ai cel puțin 14 ani pentru a te înregistra")
-      .max(150, "Vârsta pare invalidă"),
+      .number({ required_error: "Age is required" })
+      .min(14, "You must be at least 14 years old to register")
+      .max(150, "Age looks invalid"),
     sex: z.enum(["male", "female"], {
-      required_error: "Sexul este obligatoriu",
+      required_error: "Sex is required",
     }),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Parolele nu coincid",
+    message: "Passwords do not match",
     path: ["confirmPassword"],
   });
 

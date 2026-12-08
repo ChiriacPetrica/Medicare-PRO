@@ -25,7 +25,7 @@ const PatientPage = () => {
         const res = await api.get<User>(`/user/${userId}`);
         setPatientName(`${res.data.firstName} ${res.data.lastName}`);
       } catch (err) {
-        console.error("Eroare la încărcarea numelui pacientului:", err);
+        console.error("Error loading patient name:", err);
       }
     };
 
@@ -40,10 +40,10 @@ const PatientPage = () => {
         className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4"
       >
         <ArrowLeft className="h-4 w-4 mr-2" />
-        Înapoi
+        Back
       </button>
       <h1 className="text-3xl font-bold mb-6 text-center">
-        Informații despre pacient:{" "}
+        Patient information:{" "}
         <span className="text-primary">{patientName}</span>
       </h1>
 
@@ -51,11 +51,11 @@ const PatientPage = () => {
         <TabsList className="grid grid-cols-2 w-full mb-4">
           <TabsTrigger value="record">
             <FileText className="h-4 w-4 shrink-0" />
-            Fișă medicală
+            Medical record
           </TabsTrigger>
           <TabsTrigger value="documents">
             <FileArchive className="h-4 w-4 shrink-0" />
-            <span className="truncate">Documente</span>
+            <span className="truncate">Documents</span>
           </TabsTrigger>
         </TabsList>
 

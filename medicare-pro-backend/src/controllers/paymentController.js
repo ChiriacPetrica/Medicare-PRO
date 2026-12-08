@@ -10,7 +10,7 @@ const markAppointmentAsPaid = async (req, res) => {
     });
 
     if (!appointment) {
-      return res.status(404).json({ message: "Programarea nu a fost găsită." });
+      return res.status(404).json({ message: "Appointment not found." });
     }
 
     appointment.isPaid = true;
@@ -18,10 +18,10 @@ const markAppointmentAsPaid = async (req, res) => {
 
     await appointment.save();
 
-    res.status(200).json({ message: "Programarea a fost marcată ca plătită." });
+    res.status(200).json({ message: "Appointment marked as paid." });
   } catch (error) {
     console.error("markAsPaid error:", error);
-    res.status(500).json({ message: "Eroare la actualizarea plății." });
+    res.status(500).json({ message: "Error updating payment." });
   }
 };
 
@@ -36,13 +36,13 @@ const createPaymentIntent = async (req, res) => {
     });
 
     if (!appointment) {
-      return res.status(404).json({ message: "Programarea nu a fost găsită." });
+      return res.status(404).json({ message: "Appointment not found." });
     }
 
     if (appointment.isPaid) {
       return res
         .status(400)
-        .json({ message: "Această programare este deja plătită." });
+        .json({ message: "This appointment has already been paid." });
     }
 
     if (appointment.paymentIntentId) {
@@ -52,7 +52,7 @@ const createPaymentIntent = async (req, res) => {
       if (existingIntent.status === "succeeded") {
         return res
           .status(400)
-          .json({ message: "Această programare este deja plătită." });
+          .json({ message: "This appointment has already been paid." });
       }
     }
 
@@ -74,7 +74,7 @@ const createPaymentIntent = async (req, res) => {
     res.status(200).json({ clientSecret: paymentIntent.client_secret });
   } catch (error) {
     console.error("Stripe create intent error:", error);
-    res.status(500).json({ message: "Eroare la inițializarea plății." });
+    res.status(500).json({ message: "Error initializing payment." });
   }
 };
 
@@ -96,7 +96,7 @@ const addPaymentMethod = async (req, res) => {
     res.status(201).json(method);
   } catch (error) {
     console.error("Add payment method error:", error);
-    res.status(500).json({ message: "Eroare la salvarea metodei de plată" });
+    res.status(500).json({ message: "Error saving payment method" });
   }
 };
 
@@ -121,10 +121,10 @@ const deletePaymentMethod = async (req, res) => {
     });
 
     if (!method) {
-      return res.status(404).json({ message: "Cardul nu a fost găsit" });
+      return res.status(404).json({ message: "Card not found" });
     }
 
-    res.json({ message: "Metoda de plată a fost ștearsă" });
+    res.json({ message: "Payment method deleted" });
   } catch (error) {
     console.error("Delete payment method error:", error);
     res.status(500).json({ message: "Server error" });

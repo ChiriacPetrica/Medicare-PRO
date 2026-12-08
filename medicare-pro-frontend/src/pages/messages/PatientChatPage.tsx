@@ -36,7 +36,7 @@ export default function PatientChatPage() {
         onClick={() => navigate(-1)}
         className="flex items-center text-sm text-grey hover:underline mb-4"
       >
-        <ArrowLeft className="w-4 h-4 mr-1" /> Înapoi
+        <ArrowLeft className="w-4 h-4 mr-1" /> Back
       </button>
 
       <ChatBox

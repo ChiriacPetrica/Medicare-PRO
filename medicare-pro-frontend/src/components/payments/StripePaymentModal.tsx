@@ -25,13 +25,13 @@ const StripePaymentModal = ({ appointmentId, onPaid }: Props) => {
       <DialogTrigger asChild>
         <Button variant="default" size="sm">
           <CreditCard className="h-4 w-4 mr-2" />
-          Plătește
+          Pay
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold mb-2">
-            Plătește 50 RON
+            Pay 50 RON
           </DialogTitle>
         </DialogHeader>
         <StripeWrapper>

@@ -4,7 +4,7 @@ import { Button } from "../ui/button";
 import { User } from "../../services/auth";
 import { appointmentService } from "../../services/appointment";
 import { format, isWeekend } from "date-fns";
-import { ro } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import {
   Dialog,
   DialogContent,
@@ -35,7 +35,7 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
         setDoctors(doctorsList);
       } catch (error) {
         console.error("Error fetching doctors:", error);
-        errorToast("Eroare la încărcarea medicilor");
+        errorToast("Error loading doctors");
       }
     };
 
@@ -63,7 +63,7 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
       setAvailableSlots(availableHours);
     } catch (error) {
       console.error("Error fetching available slots:", error);
-      errorToast("Eroare la încărcarea intervalelor orare disponibile");
+      errorToast("Error loading available time slots");
     }
   };
 
@@ -91,18 +91,18 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
         endTime: endTime.toISOString(),
       });
 
-      // 👉 Forcează actualizarea sloturilor disponibile
+      // 👉 Force a refresh of the available slots
       const updatedDate = new Date(selectedDate);
       setSelectedDate(updatedDate);
       await handleDateSelect(updatedDate);
 
       onAppointmentCreated?.();
-      successToast("Programarea a fost creată cu succes!");
+      successToast("Appointment booked successfully!");
       setShowConfirmation(false);
       setSelectedTime(null);
     } catch (error) {
       console.error("Error creating appointment:", error);
-      errorToast("Eroare la crearea programării");
+      errorToast("Error booking the appointment");
     } finally {
       setIsLoading(false);
     }
@@ -127,7 +127,7 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Medici disponibili</h2>
+      <h2 className="text-2xl font-bold">Available doctors</h2>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {doctors.map((doctor) => (
           <Card
@@ -146,7 +146,7 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                Specializare: Medic de familie
+                Specialty: Family medicine
               </p>
             </CardContent>
           </Card>
@@ -156,13 +156,13 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
       {selectedDoctor && (
         <div className="mt-8">
           <h3 className="text-xl font-semibold mb-4">
-            Programare cu Dr. {selectedDoctor.firstName}{" "}
+            Appointment with Dr. {selectedDoctor.firstName}{" "}
             {selectedDoctor.lastName}
           </h3>
 
           <div className="md:flex gap-4">
             <div className="w-full md:w-1/2">
-              <h4 className="text-lg font-medium mb-2">Selectează data</h4>
+              <h4 className="text-lg font-medium mb-2">Select a date</h4>
               <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
                 {getNextWeekdays().map((date, i) => (
                   <Button
@@ -176,7 +176,7 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
                     onClick={() => handleDateSelect(date)}
                   >
                     <span className="text-sm">
-                      {format(date, "EEEE", { locale: ro })}
+                      {format(date, "EEEE", { locale: enGB })}
                     </span>
                     <span className="text-lg font-semibold">
                       {format(date, "d")}
@@ -196,7 +196,7 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
               >
                 {availableSlots && availableSlots.length > 0 ? (
                   <>
-                    <h4 className="text-lg font-medium mb-2">Selectează ora</h4>
+                    <h4 className="text-lg font-medium mb-2">Select a time</h4>
                     <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
                       {availableSlots.map((time) => (
                         <Button
@@ -212,7 +212,7 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
                   </>
                 ) : (
                   <h1 className="text-red-500 text-lg font-semibold text-center mt-4">
-                    Nu mai sunt locuri libere pentru ziua selectată.
+                    No free slots left for the selected day.
                   </h1>
                 )}
               </div>
@@ -224,11 +224,11 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
       <Dialog open={showConfirmation} onOpenChange={setShowConfirmation}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirmă programarea</DialogTitle>
+            <DialogTitle>Confirm appointment</DialogTitle>
             <DialogDescription>
-              Ești sigur că dorești să faci o programare cu Dr.{" "}
-              {selectedDoctor?.firstName} {selectedDoctor?.lastName} pe data de{" "}
-              {selectedDate && format(selectedDate, "dd.MM.yyyy")} la ora{" "}
+              Are you sure you want to book an appointment with Dr.{" "}
+              {selectedDoctor?.firstName} {selectedDoctor?.lastName} on{" "}
+              {selectedDate && format(selectedDate, "dd.MM.yyyy")} at{" "}
               {selectedTime}?
             </DialogDescription>
           </DialogHeader>
@@ -238,10 +238,10 @@ const DoctorList: React.FC<DoctorListProps> = ({ onAppointmentCreated }) => {
               onClick={() => setShowConfirmation(false)}
               disabled={isLoading}
             >
-              Anulează
+              Cancel
             </Button>
             <Button onClick={confirmAppointment} disabled={isLoading}>
-              {isLoading ? "Se procesează..." : "Confirmă"}
+              {isLoading ? "Processing..." : "Confirm"}
             </Button>
           </DialogFooter>
         </DialogContent>

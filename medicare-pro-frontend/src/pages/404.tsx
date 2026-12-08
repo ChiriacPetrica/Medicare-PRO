@@ -7,9 +7,9 @@ const NotFound = () => {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen gap-4">
       <h1 className="text-4xl font-bold">404</h1>
-      <p className="text-xl text-muted-foreground">Pagina nu a fost găsită</p>
+      <p className="text-xl text-muted-foreground">Page not found</p>
       <Button onClick={() => navigate("/dashboard")}>
-        Înapoi la pagina principală
+        Back to home page
       </Button>
     </div>
   );

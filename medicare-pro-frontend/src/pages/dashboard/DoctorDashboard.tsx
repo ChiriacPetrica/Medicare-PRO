@@ -50,7 +50,7 @@ const DoctorDashboard = () => {
         setError(null);
       } catch (err) {
         setError(
-          "Eroare la încărcarea datelor. Vă rugăm să încercați din nou."
+          "Error loading data. Please try again."
         );
         console.error("Error fetching dashboard data:", err);
       } finally {
@@ -90,11 +90,11 @@ const DoctorDashboard = () => {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col justify-between mb-8">
             <h1 className="text-3xl font-bold text-foreground">
-              Tablou de bord
+              Dashboard
             </h1>
             <p className="text-muted-foreground mt-2 text-base">
-              Fii mereu pregătit să iei cele mai bune decizii medicale, cu toate
-              datele pacienților la îndemână.
+              Make the best medical decisions, with all your patients'
+              data at hand.
             </p>
           </div>
 
@@ -103,16 +103,16 @@ const DoctorDashboard = () => {
             <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20 hover:border-primary/50">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-foreground">
-                  Programări
+                  Appointments
                 </CardTitle>
                 <Calendar className="h-4 w-4 text-primary" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-primary">
-                  {dashboardData?.programari.today || 0}
+                  {dashboardData?.appointments.today || 0}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Programări astăzi
+                  Appointments today
                 </p>
               </CardContent>
             </Card>
@@ -120,7 +120,7 @@ const DoctorDashboard = () => {
             <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20 hover:border-primary/50">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-foreground">
-                  Pacienți
+                  Patients
                 </CardTitle>
                 <Users className="h-4 w-4 text-primary" />
               </CardHeader>
@@ -128,23 +128,23 @@ const DoctorDashboard = () => {
                 <div className="text-2xl font-bold text-primary">
                   {dashboardData?.patients.total || 0}
                 </div>
-                <p className="text-xs text-muted-foreground">Pacienți activi</p>
+                <p className="text-xs text-muted-foreground">Active patients</p>
               </CardContent>
             </Card>
 
             <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20 hover:border-primary/50">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-foreground">
-                  Consultații
+                  Consultations
                 </CardTitle>
                 <Stethoscope className="h-4 w-4 text-primary" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-primary">
-                  {dashboardData?.programari.total || 0}
+                  {dashboardData?.appointments.total || 0}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Consultații luna aceasta
+                  Consultations this month
                 </p>
               </CardContent>
             </Card>
@@ -153,18 +153,18 @@ const DoctorDashboard = () => {
           <div className="mb-8">
             <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20 hover:border-primary/50">
               <CardHeader>
-                <CardTitle>Programări pe Zile</CardTitle>
+                <CardTitle>Appointments by day</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={dashboardData?.programari.byDay || []}>
+                    <BarChart data={dashboardData?.appointments.byDay || []}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="name" />
                       <YAxis />
                       <Tooltip />
                       <Legend />
-                      <Bar dataKey="programari" fill="#8884d8" />
+                      <Bar dataKey="appointments" fill="#8884d8" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -179,7 +179,7 @@ const DoctorDashboard = () => {
             {/* Patient Demographics */}
             <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20 hover:border-primary/50">
               <CardHeader>
-                <CardTitle>Demografie Pacienți</CardTitle>
+                <CardTitle>Patient demographics</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="h-[300px]">
@@ -217,7 +217,7 @@ const DoctorDashboard = () => {
             {/* Common Conditions */}
             <Card className="hover:shadow-lg transition-shadow duration-200 border-accent/20 hover:border-primary/50">
               <CardHeader>
-                <CardTitle>Condiții Medicale Frecvente</CardTitle>
+                <CardTitle>Common medical conditions</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="h-[300px]">

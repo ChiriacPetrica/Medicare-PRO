@@ -9,62 +9,62 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const articles = [
   {
-    title: "Importanța unui somn odihnitor pentru imunitate",
+    title: "Why restful sleep matters for immunity",
     excerpt:
-      "Descoperă cum somnul influențează sănătatea sistemului imunitar și ce poți face pentru a dormi mai bine.",
+      "Learn how sleep affects your immune system and what you can do to sleep better.",
     image:
       "https://plus.unsplash.com/premium_photo-1666358432775-fc087922c744?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8c29tbnxlbnwwfHwwfHx8MA%3D%3D",
   },
   {
-    title: "Alimentația echilibrată: 5 reguli esențiale",
+    title: "Balanced eating: 5 essential rules",
     excerpt:
-      "O dietă corectă poate preveni numeroase afecțiuni. Iată câteva principii simple care fac diferența.",
+      "A good diet can prevent many conditions. Here are a few simple principles that make a difference.",
     image:
       "https://images.unsplash.com/photo-1458303210916-a83c4b8538e1?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8YWxpbWVudGF0aWV8ZW58MHx8MHx8fDA%3D",
   },
   {
-    title: "De ce este importantă hidratarea zilnică",
+    title: "Why daily hydration matters",
     excerpt:
-      "Apa are un rol vital în organism. Află de ce trebuie să bei apă constant și cum să recunoști semnele deshidratării.",
+      "Water plays a vital role in the body. Find out why you should drink water regularly and how to spot the signs of dehydration.",
     image:
       "https://plus.unsplash.com/premium_photo-1729537378593-c671a38972ea?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aGlkcmF0YXJlfGVufDB8fDB8fHww",
   },
   {
-    title: "Mișcarea fizică: beneficii zilnice pentru sănătate",
+    title: "Physical activity: everyday health benefits",
     excerpt:
-      "Exercițiile fizice regulate îmbunătățesc starea generală, cresc energia și reduc riscurile bolilor cronice.",
+      "Regular exercise improves overall wellbeing, boosts energy and lowers the risk of chronic disease.",
     image:
       "https://plus.unsplash.com/premium_photo-1685366454253-cb705836c5a8?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8c3BvcnR8ZW58MHx8MHx8fDA%3D",
   },
   {
-    title: "Cum reducem stresul în viața de zi cu zi",
+    title: "How to reduce stress in everyday life",
     excerpt:
-      "Tehnici simple de gestionare a stresului care pot face diferența: respirație conștientă, pauze, natură.",
+      "Simple stress-management techniques that can make a difference: mindful breathing, breaks, time outdoors.",
     image: "https://images.unsplash.com/photo-1525097487452-6278ff080c31",
   },
   {
-    title: "Importanța controalelor medicale periodice",
+    title: "Why regular check-ups matter",
     excerpt:
-      "Verificările regulate pot depista din timp problemele de sănătate. Nu amâna prevenția!",
+      "Regular check-ups can catch health problems early. Don't put off prevention!",
     image:
       "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8bWVkaWNhbHxlbnwwfHwwfHx8MA%3D%3D",
   },
   {
-    title: "Imunitatea naturală vs. suplimente alimentare",
+    title: "Natural immunity vs. dietary supplements",
     excerpt:
-      "Care sunt cele mai bune metode de a susține sistemul imunitar? Natural sau suplimentat?",
+      "What are the best ways to support your immune system? Naturally or with supplements?",
     image: "https://images.unsplash.com/photo-1588776814787-3f45b5c3083e",
   },
   {
-    title: "Gătitul sănătos acasă: rapid și gustos",
+    title: "Healthy cooking at home: quick and tasty",
     excerpt:
-      "Află cum să pregătești mese sănătoase și rapide, chiar și în cele mai aglomerate zile.",
+      "Learn how to make quick, healthy meals, even on your busiest days.",
     image: "https://images.unsplash.com/photo-1506368083636-6defb67639d8",
   },
   {
-    title: "Sănătatea mintală: ce înseamnă și cum o protejăm",
+    title: "Mental health: what it means and how to protect it",
     excerpt:
-      "Psihicul are nevoie de îngrijire. Vorbim deschis despre echilibru emoțional și prevenție.",
+      "Your mind needs care too. An open conversation about emotional balance and prevention.",
     image: "https://images.unsplash.com/photo-1512314889357-e157c22f938d",
   },
 ];
@@ -82,10 +82,10 @@ const Blog = () => {
       >
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-foreground">
-            Articole despre sănătate
+            Health articles
           </h1>
           <p className="text-muted-foreground mt-2">
-            Rămâi informat cu sfaturi utile pentru o viață mai sănătoasă.
+            Stay informed with practical tips for a healthier life.
           </p>
         </div>
 
@@ -111,7 +111,7 @@ const Blog = () => {
                     {article.excerpt}
                   </p>
                   <Button variant="outline" className="w-fit self-start">
-                    Citește mai mult
+                    Read more
                   </Button>
                 </CardContent>
               </Card>

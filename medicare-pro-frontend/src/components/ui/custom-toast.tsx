@@ -66,7 +66,7 @@ export function successToast(message: string) {
 
 export function errorToast(message: string) {
   return toast({
-    title: "Eroare",
+    title: "Error",
     description: message,
   });
 }

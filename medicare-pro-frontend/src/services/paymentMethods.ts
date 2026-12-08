@@ -5,7 +5,7 @@ export const addPaymentMethod = async (card: CardFormData) => {
   const res = await api.post("/payment-methods", card);
 
   if (!res.data) {
-    throw new Error("Eroare la salvarea metodei de plată");
+    throw new Error("Error saving payment method");
   }
 
   return res.data;

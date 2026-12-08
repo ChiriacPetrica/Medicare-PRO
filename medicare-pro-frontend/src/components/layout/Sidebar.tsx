@@ -45,7 +45,7 @@ const Sidebar = ({ mobile }: SidebarProps) => {
           className="justify-start"
         >
           <Home className="h-4 w-4 mr-2" />
-          Acasă
+          Home
         </Button>
         <Button
           variant={isActive("/appointments")}
@@ -53,7 +53,7 @@ const Sidebar = ({ mobile }: SidebarProps) => {
           className="justify-start"
         >
           <Calendar className="h-4 w-4 mr-2" />
-          Programări
+          Appointments
         </Button>
         {isDoctor && (
           <Button
@@ -62,7 +62,7 @@ const Sidebar = ({ mobile }: SidebarProps) => {
             className="justify-start"
           >
             <Users className="h-4 w-4 mr-2" />
-            Pacienți
+            Patients
           </Button>
         )}
         {!isDoctor && (
@@ -72,7 +72,7 @@ const Sidebar = ({ mobile }: SidebarProps) => {
             className="justify-start"
           >
             <Wallet className="h-4 w-4 mr-2" />
-            Metode de plată
+            Payment methods
           </Button>
         )}
 
@@ -82,7 +82,7 @@ const Sidebar = ({ mobile }: SidebarProps) => {
           className="justify-start"
         >
           <MessageCircle className="h-4 w-4 mr-2" />
-          Mesaje
+          Messages
         </Button>
         {!isDoctor && (
           <Button
@@ -100,7 +100,7 @@ const Sidebar = ({ mobile }: SidebarProps) => {
           className="justify-start"
         >
           <Settings className="h-4 w-4 mr-2" />
-          Setări
+          Settings
         </Button>
       </div>
       <div className="mt-auto">
@@ -110,7 +110,7 @@ const Sidebar = ({ mobile }: SidebarProps) => {
           className="w-full justify-start"
         >
           <LogOut className="h-4 w-4 mr-2" />
-          Deconectare
+          Log out
         </Button>
       </div>
     </div>

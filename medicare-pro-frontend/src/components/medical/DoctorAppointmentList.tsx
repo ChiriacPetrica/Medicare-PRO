@@ -6,7 +6,7 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Appointment, appointmentService } from "../../services/appointment";
 import { format } from "date-fns";
-import { ro } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { motion } from "framer-motion";
 import { Calendar, Clock, FileText, CheckCircle } from "lucide-react";
 import {
@@ -77,7 +77,7 @@ const DoctorAppointmentList: React.FC = () => {
       setAppointments((prev) =>
         prev.map((appt) =>
           appt._id === appointmentId
-            ? { ...appt, status: "finalizată", medication: med }
+            ? { ...appt, status: "completed", medication: med }
             : appt
         )
       );
@@ -88,12 +88,12 @@ const DoctorAppointmentList: React.FC = () => {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "confirmată":
-        return <Badge variant="default">Confirmată</Badge>;
-      case "finalizată":
-        return <Badge variant="success">Finalizată</Badge>;
-      case "anulată":
-        return <Badge variant="destructive">Anulată</Badge>;
+      case "confirmed":
+        return <Badge variant="default">Confirmed</Badge>;
+      case "completed":
+        return <Badge variant="success">Completed</Badge>;
+      case "cancelled":
+        return <Badge variant="destructive">Cancelled</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -111,7 +111,7 @@ const DoctorAppointmentList: React.FC = () => {
     return (
       <div className="text-center py-8">
         <p className="text-muted-foreground">
-          Nu există programări în așteptare.
+          No pending appointments.
         </p>
       </div>
     );
@@ -122,30 +122,30 @@ const DoctorAppointmentList: React.FC = () => {
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-center">
         <div className="flex gap-4 w-full sm:w-auto items-center">
           <span className="text-sm text-muted-foreground font-medium">
-            Filtrează după stare:
+            Filter by status:
           </span>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[150px]">
               <SelectValue placeholder="Stare" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Toate</SelectItem>
-              <SelectItem value="confirmată">Confirmate</SelectItem>
-              <SelectItem value="finalizată">Finalizate</SelectItem>
-              <SelectItem value="anulată">Anulate</SelectItem>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="confirmed">Confirmed</SelectItem>
+              <SelectItem value="completed">Completed</SelectItem>
+              <SelectItem value="cancelled">Cancelled</SelectItem>
             </SelectContent>
           </Select>
           <span className="text-sm text-muted-foreground font-medium">
-            Filtrează după starea plății:
+            Filter by payment status:
           </span>
           <Select value={paymentFilter} onValueChange={setPaymentFilter}>
             <SelectTrigger className="w-[150px]">
-              <SelectValue placeholder="Plată" />
+              <SelectValue placeholder="Payment" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Toate</SelectItem>
-              <SelectItem value="paid">Plătite</SelectItem>
-              <SelectItem value="unpaid">Neplătite</SelectItem>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="paid">Paid</SelectItem>
+              <SelectItem value="unpaid">Unpaid</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -162,9 +162,9 @@ const DoctorAppointmentList: React.FC = () => {
             <Card
               key={appointment._id}
               className={`hover:shadow-md transition-shadow duration-200 relative sm:p-6 self-start ${
-                appointment.status === "anulată"
+                appointment.status === "cancelled"
                   ? "border-destructive"
-                  : appointment.isPaid || appointment.status === "finalizată"
+                  : appointment.isPaid || appointment.status === "completed"
                   ? "border-green-500"
                   : "border-accent/20 hover:border-primary/50"
               }`}
@@ -191,7 +191,7 @@ const DoctorAppointmentList: React.FC = () => {
                       variant="success"
                       className="flex items-center gap-1"
                     >
-                      <CheckCircle className="w-4 h-4" /> Plătită
+                      <CheckCircle className="w-4 h-4" /> Paid
                     </Badge>
                   )}
                 </div>
@@ -201,7 +201,7 @@ const DoctorAppointmentList: React.FC = () => {
                     new Date(appointment.startTime),
                     "EEEE, d MMMM yyyy",
                     {
-                      locale: ro,
+                      locale: enGB,
                     }
                   )}
                 </div>
@@ -220,14 +220,14 @@ const DoctorAppointmentList: React.FC = () => {
                   }
                 >
                   <FileText className="h-4 w-4" />
-                  Vezi fișa pacientului
+                  View patient record
                 </Button>
 
-                {appointment.status === "confirmată" && (
+                {appointment.status === "confirmed" && (
                   <div className="space-y-2 border-t pt-4">
-                    <h4 className="text-sm font-semibold">Adaugă Medicație</h4>
+                    <h4 className="text-sm font-semibold">Add medication</h4>
                     <Input
-                      placeholder="Nume medicament"
+                      placeholder="Medication name"
                       value={medicationInputs[appointment._id]?.name || ""}
                       onChange={(e) =>
                         setMedicationInputs((prev) => ({
@@ -253,7 +253,7 @@ const DoctorAppointmentList: React.FC = () => {
                       }
                     />
                     <Textarea
-                      placeholder="Instrucțiuni"
+                      placeholder="Instructions"
                       value={
                         medicationInputs[appointment._id]?.instructions || ""
                       }
@@ -276,7 +276,7 @@ const DoctorAppointmentList: React.FC = () => {
                       }}
                     >
                       <CheckCircle className="h-4 w-4 mr-2" />
-                      Finalizează consultația
+                      Complete consultation
                     </Button>
                   </div>
                 )}
@@ -288,9 +288,9 @@ const DoctorAppointmentList: React.FC = () => {
         <Dialog open={finalizeDialogOpen} onOpenChange={setFinalizeDialogOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Finalizezi această consultație?</DialogTitle>
+              <DialogTitle>Complete this consultation?</DialogTitle>
               <DialogDescription>
-                Odată finalizată, programarea nu mai poate fi modificată.
+                Once completed, the appointment can no longer be changed.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -298,7 +298,7 @@ const DoctorAppointmentList: React.FC = () => {
                 variant="ghost"
                 onClick={() => setFinalizeDialogOpen(false)}
               >
-                Anulează
+                Cancel
               </Button>
               <Button
                 onClick={() => {
@@ -308,7 +308,7 @@ const DoctorAppointmentList: React.FC = () => {
                   setFinalizeDialogOpen(false);
                 }}
               >
-                Confirmă finalizarea
+                Confirm completion
               </Button>
             </DialogFooter>
           </DialogContent>

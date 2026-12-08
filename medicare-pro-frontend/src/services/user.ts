@@ -76,7 +76,7 @@ export const userService = {
       return response.data;
     } catch (error: any) {
       if (error.response?.status === 404) {
-        throw new Error("Nu exista fisa medicala pentru a fi descarcata");
+        throw new Error("No medical record available to download");
       }
       throw error;
     }

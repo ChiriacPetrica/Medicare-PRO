@@ -21,8 +21,8 @@ const appointmentSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ["confirmată", "finalizată", "anulată"],
-    default: "confirmată",
+    enum: ["confirmed", "completed", "cancelled"],
+    default: "confirmed",
   },
   notes: {
     type: String,

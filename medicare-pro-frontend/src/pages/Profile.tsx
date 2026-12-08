@@ -46,9 +46,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
 
 const profileSchema = z.object({
   _id: z.string(),
-  email: z.string().email("Email invalid"),
-  firstName: z.string().min(1, "Numele este obligatoriu"),
-  lastName: z.string().min(1, "Prenumele este obligatoriu"),
+  email: z.string().email("Invalid email"),
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
   role: z.string(),
   cnp: z.string(),
   avatar: z.string(),
@@ -59,16 +59,16 @@ const editableMedicalRecordSchema = z.object({
   bloodType: z.enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]),
   weight: z
     .number()
-    .min(0, "Greutatea nu poate fi negativă")
-    .max(300, "Greutatea nu poate fi mai mare de 300 kg"),
+    .min(0, "Weight cannot be negative")
+    .max(300, "Weight cannot be more than 300 kg"),
   height: z
     .number()
-    .min(0, "Înălțimea nu poate fi negativă")
-    .max(250, "Înălțimea nu poate fi mai mare de 250 cm"),
+    .min(0, "Height cannot be negative")
+    .max(250, "Height cannot be more than 250 cm"),
   age: z
     .number()
-    .min(0, "Vârsta nu poate fi negativă")
-    .max(150, "Vârsta pare invalidă"),
+    .min(0, "Age cannot be negative")
+    .max(150, "Age looks invalid"),
   allergies: z.string().optional(),
   chronicConditions: z.string().optional(),
   surgeries: z.string().optional(),
@@ -129,9 +129,9 @@ const Profile = () => {
       });
 
       updateUser({ ...user, avatar: response.data.url });
-      successToast("Avatar actualizat cu succes!");
+      successToast("Avatar updated successfully!");
     } catch (error) {
-      errorToast("Eroare la încărcarea avatarului");
+      errorToast("Error uploading avatar");
     } finally {
       setUploadingFile(false);
     }
@@ -141,7 +141,7 @@ const Profile = () => {
     const loadFullProfile = async () => {
       try {
         const fullUser = await userService.getProfile();
-        updateUser(fullUser); // actualizează contextul global
+        updateUser(fullUser); // update the global context
       } catch (err) {
         console.error("Error loading full user profile:", err);
       }
@@ -241,10 +241,10 @@ const Profile = () => {
       const updatedProfile = await userService.getProfile();
       updateUser(updatedProfile); // <-- asta e cheia
 
-      successToast("Profilul a fost actualizat cu succes!");
+      successToast("Profile updated successfully!");
     } catch (err) {
       console.error("Error updating profile:", err);
-      errorToast("A apărut o eroare la actualizarea profilului");
+      errorToast("An error occurred while updating the profile");
     } finally {
       setIsLoading(false);
       setShowProfileConfirm(false);
@@ -262,10 +262,10 @@ const Profile = () => {
     setIsLoading(true);
     try {
       await api.put("/user/medical-record", pendingMedicalData);
-      successToast("Datele medicale au fost actualizate cu succes!");
+      successToast("Medical data updated successfully!");
     } catch (err) {
       console.error("Error updating medical record:", err);
-      errorToast("A apărut o eroare la actualizarea datelor medicale");
+      errorToast("An error occurred while updating the medical data");
     } finally {
       setIsLoading(false);
       setShowMedicalConfirm(false);
@@ -285,14 +285,14 @@ const Profile = () => {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "fisa-medicala.pdf";
+      a.download = "medical-record.pdf";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
     } catch (error) {
-      console.error("Eroare la descărcarea fișei medicale:", error);
-      errorToast("Eroare la descărcarea fișei medicale");
+      console.error("Error downloading medical record:", error);
+      errorToast("Error downloading medical record");
     } finally {
       setLoadingPDF(false);
     }
@@ -323,11 +323,11 @@ const Profile = () => {
         },
       ]);
 
-      successToast("Fișier încărcat cu succes!");
+      successToast("File uploaded successfully!");
       loadMedicalFiles();
     } catch (error) {
       console.error("Error uploading file:", error);
-      errorToast("Eroare la încărcarea fișierului");
+      errorToast("Error uploading file");
     } finally {
       setUploadingFile(false);
     }
@@ -351,7 +351,7 @@ const Profile = () => {
       document.body.removeChild(link);
     } catch (error) {
       console.error("Error downloading file:", error);
-      errorToast("Eroare la descărcarea fișierului");
+      errorToast("Error downloading file");
     }
   };
 
@@ -363,10 +363,10 @@ const Profile = () => {
       setMedicalFiles((prev) =>
         prev.filter((file) => file.filename !== fileToDelete)
       );
-      successToast("Fișier șters cu succes!");
+      successToast("File deleted successfully!");
     } catch (error) {
       console.error(error);
-      errorToast("Eroare la ștergerea fișierului");
+      errorToast("Error deleting file");
     } finally {
       setShowDeleteConfirm(false);
       setFileToDelete(null);
@@ -404,7 +404,7 @@ const Profile = () => {
               }`}
             >
               <User className="h-4 w-4 shrink-0" />
-              <span className="truncate">Profil</span>
+              <span className="truncate">Profile</span>
             </TabsTrigger>
 
             {!isDoctor && (
@@ -414,7 +414,7 @@ const Profile = () => {
                   className="flex items-center justify-center gap-1 text-sm px-2 sm:px-4 py-2 whitespace-nowrap min-w-0 truncate data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
                 >
                   <FileText className="h-4 w-4 shrink-0" />
-                  <span className="truncate">Fișă medicală</span>
+                  <span className="truncate">Medical record</span>
                 </TabsTrigger>
 
                 <TabsTrigger
@@ -422,7 +422,7 @@ const Profile = () => {
                   className="flex items-center justify-center gap-1 text-sm px-2 sm:px-4 py-2 whitespace-nowrap min-w-0 truncate data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
                 >
                   <FileArchive className="h-4 w-4 shrink-0" />
-                  <span className="truncate">Documente</span>
+                  <span className="truncate">Documents</span>
                 </TabsTrigger>
               </>
             )}
@@ -436,7 +436,7 @@ const Profile = () => {
                   className="space-y-4"
                 >
                   <div className="flex flex-col justify-center items-center gap-4 mb-6">
-                    <p className="font-semibold">Poză de profil </p>
+                    <p className="font-semibold">Profile picture </p>
                     <div className="relative group">
                       <Avatar className="h-24 w-24 border-2 border-gray-300">
                         {user?.avatar ? (
@@ -467,7 +467,7 @@ const Profile = () => {
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="firstName">Nume</Label>
+                      <Label htmlFor="firstName">First name</Label>
                       <Input {...profileForm.register("firstName")} />
                       {profileForm.formState.errors.firstName && (
                         <p className="text-sm text-red-500">
@@ -476,7 +476,7 @@ const Profile = () => {
                       )}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="lastName">Prenume</Label>
+                      <Label htmlFor="lastName">Last name</Label>
                       <Input {...profileForm.register("lastName")} />
                       {profileForm.formState.errors.lastName && (
                         <p className="text-sm text-red-500">
@@ -495,11 +495,11 @@ const Profile = () => {
                     )}
                   </div>
                   <div className="space-y-2">
-                    <Label>Parolă nouă</Label>
+                    <Label>New password</Label>
                     <Input />
                   </div>
                   <div className="space-y-2">
-                    <Label>Confirmă parola nouă</Label>
+                    <Label>Confirm new password</Label>
                     <Input />
                   </div>
 
@@ -520,11 +520,11 @@ const Profile = () => {
                             disabled
                           >
                             <SelectTrigger>
-                              <SelectValue placeholder="Selectează sexul" />
+                              <SelectValue placeholder="Select sex" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="male">Masculin</SelectItem>
-                              <SelectItem value="female">Feminin</SelectItem>
+                              <SelectItem value="male">Male</SelectItem>
+                              <SelectItem value="female">Female</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -533,7 +533,7 @@ const Profile = () => {
                   )}
 
                   <Button type="submit" disabled={isLoading} className="w-full">
-                    {isLoading ? "Se salvează..." : "Salvează Modificările"}
+                    {isLoading ? "Saving..." : "Save changes"}
                   </Button>
                 </form>
               </CardContent>
@@ -544,7 +544,7 @@ const Profile = () => {
               <Card>
                 <CardContent>
                   <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-xl font-semibold">Fișă Medicală</h2>
+                    <h2 className="text-xl font-semibold">Medical record</h2>
                     <Button
                       onClick={handleDownloadPDF}
                       variant="default"
@@ -554,12 +554,12 @@ const Profile = () => {
                       {loadingPDF ? (
                         <>
                           <Loader className="h-4 w-4 animate-spin" />
-                          Se descarcă...
+                          Downloading...
                         </>
                       ) : (
                         <>
                           <Download className="h-4 w-4 animate-pulse" />
-                          Descarcă PDF
+                          Download PDF
                         </>
                       )}
                     </Button>
@@ -572,7 +572,7 @@ const Profile = () => {
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="bloodType">Grupa de sânge</Label>
+                        <Label htmlFor="bloodType">Blood type</Label>
                         <Select
                           value={editableMedicalRecordForm.watch("bloodType")}
                           onValueChange={(value) =>
@@ -591,7 +591,7 @@ const Profile = () => {
                           }
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Selectează grupa de sânge" />
+                            <SelectValue placeholder="Select blood type" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="A+">A+</SelectItem>
@@ -615,7 +615,7 @@ const Profile = () => {
                         )}
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="weight">Greutate (kg)</Label>
+                        <Label htmlFor="weight">Weight (kg)</Label>
                         <Input
                           type="number"
                           {...editableMedicalRecordForm.register("weight", {
@@ -634,7 +634,7 @@ const Profile = () => {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="height">Înălțime (cm)</Label>
+                        <Label htmlFor="height">Height (cm)</Label>
                         <Input
                           type="number"
                           {...editableMedicalRecordForm.register("height", {
@@ -651,7 +651,7 @@ const Profile = () => {
                         )}
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="age">Vârstă</Label>
+                        <Label htmlFor="age">Age</Label>
                         <Input
                           type="number"
                           {...editableMedicalRecordForm.register("age", {
@@ -670,7 +670,7 @@ const Profile = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="allergies">Alergii</Label>
+                      <Label htmlFor="allergies">Allergies</Label>
                       <Input
                         value={medicalRecord?.allergies?.join(", ") || "N/A"}
                         disabled
@@ -679,7 +679,7 @@ const Profile = () => {
 
                     <div className="space-y-2">
                       <Label htmlFor="chronicConditions">
-                        Afecțiuni cronice
+                        Chronic conditions
                       </Label>
                       <Input
                         value={
@@ -691,7 +691,7 @@ const Profile = () => {
 
                     <div className="space-y-2">
                       <Label htmlFor="surgeries">
-                        Intervenții chirurgicale
+                        Surgeries
                       </Label>
                       <Input
                         value={medicalRecord?.surgeries?.join(", ") || "N/A"}
@@ -700,7 +700,7 @@ const Profile = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="medications">Medicamente</Label>
+                      <Label htmlFor="medications">Medications</Label>
                       <Input
                         value={medicalRecord?.medications?.join(", ") || "N/A"}
                         disabled
@@ -708,7 +708,7 @@ const Profile = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="observations">Observații</Label>
+                      <Label htmlFor="observations">Notes</Label>
                       <Input
                         value={medicalRecord?.observations || "N/A"}
                         disabled
@@ -716,7 +716,7 @@ const Profile = () => {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="lastUpdated">
-                        Ultima actualizare:{" "}
+                        Last updated:{" "}
                         {medicalRecord?.lastUpdated
                           ? new Date(
                               medicalRecord.lastUpdated
@@ -730,7 +730,7 @@ const Profile = () => {
                       disabled={isLoading}
                       className="w-full"
                     >
-                      {isLoading ? "Se salvează..." : "Salvează Modificările"}
+                      {isLoading ? "Saving..." : "Save changes"}
                     </Button>
                   </form>
                 </CardContent>
@@ -744,7 +744,7 @@ const Profile = () => {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <h2 className="text-xl font-semibold">
-                        Documente medicale
+                        Medical documents
                       </h2>
                       <div className="flex items-center gap-2">
                         <Input
@@ -759,14 +759,14 @@ const Profile = () => {
                           className="cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90 text-center px-4 py-2 rounded-md"
                         >
                           <Upload className="h-4 w-4 animate-pulse" />
-                          {uploadingFile ? "Se încarcă..." : "Încarcă document"}
+                          {uploadingFile ? "Uploading..." : "Upload document"}
                         </Label>
                       </div>
                     </div>
                     <div className="space-y-2">
                       {medicalFiles.length === 0 ? (
                         <p className="text-muted-foreground text-center py-4">
-                          Nu există documente încărcate
+                          No documents uploaded
                         </p>
                       ) : (
                         <div className="grid grid-cols-1 gap-2">
@@ -776,14 +776,14 @@ const Profile = () => {
                               onValueChange={setSortOrder}
                             >
                               <SelectTrigger className="w-[200px]">
-                                <SelectValue placeholder="Sortează după dată" />
+                                <SelectValue placeholder="Sort by date" />
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="desc">
-                                  Cele mai recente
+                                  Newest first
                                 </SelectItem>
                                 <SelectItem value="asc">
-                                  Cele mai vechi
+                                  Oldest first
                                 </SelectItem>
                               </SelectContent>
                             </Select>
@@ -807,10 +807,10 @@ const Profile = () => {
                                     📄 {file.filename}
                                   </p>
                                   <p className="text-sm text-muted-foreground">
-                                    Încărcat:{" "}
+                                    Uploaded:{" "}
                                     {new Date(
                                       file.uploadDate
-                                    ).toLocaleDateString("ro-RO")}
+                                    ).toLocaleDateString("en-GB")}
                                   </p>
                                 </div>
 
@@ -823,7 +823,7 @@ const Profile = () => {
                                     }
                                   >
                                     <Download className="h-4 w-4" />
-                                    Descarcă
+                                    Download
                                   </Button>
 
                                   <Button
@@ -835,7 +835,7 @@ const Profile = () => {
                                     }}
                                   >
                                     <Trash2 className="h-4 w-4" />
-                                    Șterge
+                                    Delete
                                   </Button>
                                 </div>
                               </div>
@@ -852,10 +852,10 @@ const Profile = () => {
         <Dialog open={showProfileConfirm} onOpenChange={setShowProfileConfirm}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Confirmă salvarea</DialogTitle>
+              <DialogTitle>Confirm save</DialogTitle>
               <DialogDescription>
-                Ești sigur că dorești să salvezi modificările aduse profilului
-                tău?
+                Are you sure you want to save the changes to your
+                profile?
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -864,10 +864,10 @@ const Profile = () => {
                 onClick={() => setShowProfileConfirm(false)}
                 disabled={isLoading}
               >
-                Anulează
+                Cancel
               </Button>
               <Button onClick={confirmProfileSubmit} disabled={isLoading}>
-                {isLoading ? "Se salvează..." : "Confirmă"}
+                {isLoading ? "Saving..." : "Confirm"}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -875,10 +875,10 @@ const Profile = () => {
         <Dialog open={showMedicalConfirm} onOpenChange={setShowMedicalConfirm}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Confirmare modificare</DialogTitle>
+              <DialogTitle>Confirm changes</DialogTitle>
               <DialogDescription>
-                Ești sigur că dorești să salvezi modificările aduse fișei
-                medicale?
+                Are you sure you want to save the changes to the medical
+                record?
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -887,10 +887,10 @@ const Profile = () => {
                 onClick={() => setShowMedicalConfirm(false)}
                 disabled={isLoading}
               >
-                Anulează
+                Cancel
               </Button>
               <Button onClick={confirmMedicalSubmit} disabled={isLoading}>
-                {isLoading ? "Se salvează..." : "Confirmă"}
+                {isLoading ? "Saving..." : "Confirm"}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -898,10 +898,10 @@ const Profile = () => {
         <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Confirmă ștergerea</DialogTitle>
+              <DialogTitle>Confirm deletion</DialogTitle>
               <DialogDescription>
-                Sigur vrei să ștergi fișierul <strong>{fileToDelete}</strong>?
-                Această acțiune este ireversibilă.
+                Are you sure you want to delete the file <strong>{fileToDelete}</strong>?
+                This action cannot be undone.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -909,10 +909,10 @@ const Profile = () => {
                 variant="outline"
                 onClick={() => setShowDeleteConfirm(false)}
               >
-                Anulează
+                Cancel
               </Button>
               <Button variant="destructive" onClick={confirmDeleteFile}>
-                Șterge
+                Delete
               </Button>
             </DialogFooter>
           </DialogContent>

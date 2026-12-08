@@ -9,7 +9,7 @@ import { Button } from "../components/ui/button";
 import { Textarea } from "../components/ui/textarea";
 import { Loader2, Stethoscope } from "lucide-react";
 import { motion } from "framer-motion";
-// import robotAvatar from "../assets/robot.webp"; // Asigură-te că ai imaginea în /src/assets/
+// import robotAvatar from "../assets/robot.webp"; // Make sure the image exists in /src/assets/
 
 export function VirtualAssistantModal() {
   const [open, setOpen] = useState(false);
@@ -34,7 +34,7 @@ export function VirtualAssistantModal() {
           messages: [
             {
               role: "user",
-              content: `Ești un doctor virtual. Pe baza simptomelor: "${symptoms}", oferă o cauză probabilă și o recomandare generală, scurt.`,
+              content: `You are a virtual doctor. Based on these symptoms: "${symptoms}", give a likely cause and a short general recommendation.`,
             },
           ],
           max_tokens: 200,
@@ -46,7 +46,7 @@ export function VirtualAssistantModal() {
       const answer = data.choices?.[0]?.message?.content;
       setResponse(answer);
     } catch (error) {
-      setResponse("A apărut o eroare.");
+      setResponse("An error occurred.");
     } finally {
       setLoading(false);
     }
@@ -54,7 +54,7 @@ export function VirtualAssistantModal() {
 
   return (
     <>
-      {/* Buton plutitor */}
+      {/* Floating button */}
       <Button
         onClick={() => setOpen(true)}
         className="fixed bottom-25 right-15 z-50 rounded-full p-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-xl hover:scale-105 transition"
@@ -72,13 +72,13 @@ export function VirtualAssistantModal() {
                 alt="Sana"
                 className="w-8 h-8 rounded-full border shadow-sm"
               />
-              Sana – Asistent Virtual
+              Sana – Virtual Assistant
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 mt-4">
             <Textarea
-              placeholder="Scrie simptomele tale aici..."
+              placeholder="Describe your symptoms here..."
               value={symptoms}
               onChange={(e) => setSymptoms(e.target.value)}
               className="min-h-[100px]"
@@ -92,7 +92,7 @@ export function VirtualAssistantModal() {
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                "Consultă Sana"
+                "Ask Sana"
               )}
             </Button>
 
@@ -107,7 +107,7 @@ export function VirtualAssistantModal() {
                 }}
                 className="text-sm italic text-gray-600 dark:text-gray-400"
               >
-                Sana se gândește...
+                Sana is thinking...
               </motion.p>
             )}
 

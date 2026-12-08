@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../../components/ui/badge";
 import { appointmentService, Appointment } from "../../services/appointment";
 import { format } from "date-fns";
-import { ro } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { Calendar, Clock, Pill, X, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import {
@@ -51,14 +51,14 @@ const AppointmentList: React.FC = () => {
       setAppointments((prev) =>
         prev.map((appt) =>
           appt._id === selectedAppointmentId
-            ? { ...appt, status: "anulată" }
+            ? { ...appt, status: "cancelled" }
             : appt
         )
       );
-      successToast("Programarea a fost anulată");
+      successToast("The appointment was cancelled");
     } catch (error) {
       console.error("Error canceling appointment:", error);
-      errorToast("Eroare la anularea programării");
+      errorToast("Error cancelling the appointment");
     } finally {
       setCancelDialogOpen(false);
     }
@@ -66,20 +66,20 @@ const AppointmentList: React.FC = () => {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "confirmată":
+      case "confirmed":
         return (
           <Badge variant="default">
-            <CheckCircle className="w-4 h-4 mr-1" /> Confirmată
+            <CheckCircle className="w-4 h-4 mr-1" /> Confirmed
           </Badge>
         );
-      case "finalizată":
+      case "completed":
         return (
           <Badge variant="success">
-            <CheckCircle className="w-4 h-4 mr-1" /> Finalizată
+            <CheckCircle className="w-4 h-4 mr-1" /> Completed
           </Badge>
         );
-      case "anulată":
-        return <Badge variant="destructive">Anulată</Badge>;
+      case "cancelled":
+        return <Badge variant="destructive">Cancelled</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -97,7 +97,7 @@ const AppointmentList: React.FC = () => {
     return (
       <div className="text-center py-8">
         <p className="text-muted-foreground">
-          Nu ai nicio programare înregistrată.
+          You have no appointments yet.
         </p>
       </div>
     );
@@ -115,7 +115,7 @@ const AppointmentList: React.FC = () => {
           <Card
             key={appointment._id}
             className={`h-full flex flex-col justify-between transition-shadow duration-200 hover:shadow-md p-6 ${
-              appointment.status === "anulată"
+              appointment.status === "cancelled"
                 ? "border-destructive"
                 : appointment.isPaid
                 ? "border-green-600"
@@ -125,7 +125,7 @@ const AppointmentList: React.FC = () => {
             <CardHeader>
               <div className="flex flex-col gap-1">
                 <CardTitle className="text-lg text-foreground">
-                  Programare cu Dr. {appointment.doctorId.firstName}{" "}
+                  Appointment with Dr. {appointment.doctorId.firstName}{" "}
                   {appointment.doctorId.lastName}
                 </CardTitle>
                 <div className="flex gap-2 mt-1">
@@ -135,7 +135,7 @@ const AppointmentList: React.FC = () => {
                       variant="success"
                       className="flex items-center gap-1"
                     >
-                      <CheckCircle className="w-4 h-4" /> Plătită
+                      <CheckCircle className="w-4 h-4" /> Paid
                     </Badge>
                   )}
                 </div>
@@ -146,7 +146,7 @@ const AppointmentList: React.FC = () => {
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Calendar className="h-4 w-4" />
                 {format(new Date(appointment.startTime), "EEEE, d MMMM yyyy", {
-                  locale: ro,
+                  locale: enGB,
                 })}
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -156,48 +156,48 @@ const AppointmentList: React.FC = () => {
               </div>
 
               <div className="mt-auto pt-4 border-t space-y-2">
-                {appointment.status === "finalizată" && (
+                {appointment.status === "completed" && (
                   <>
                     <div className="flex items-center gap-2 text-sm font-medium text-primary">
                       <Pill className="h-4 w-4" />
-                      Medicație prescrisă
+                      Prescribed medication
                     </div>
 
                     {appointment.medication?.name?.trim() ? (
                       <div className="pl-6 text-sm space-y-1">
                         <p>
-                          <span className="font-medium">Medicament:</span>{" "}
+                          <span className="font-medium">Medication:</span>{" "}
                           {appointment.medication.name}
                         </p>
                         <p>
-                          <span className="font-medium">Doză:</span>{" "}
+                          <span className="font-medium">Dosage:</span>{" "}
                           {appointment.medication.dosage}
                         </p>
                         <p>
-                          <span className="font-medium">Instrucțiuni:</span>{" "}
+                          <span className="font-medium">Instructions:</span>{" "}
                           {appointment.medication.instructions}
                         </p>
                       </div>
                     ) : (
                       <div className="pl-6 text-sm space-y-1 text-muted-foreground italic">
                         <p>
-                          Nu există medicație prescrisă pentru această
-                          programare.
+                          No medication was prescribed for this
+                          appointment.
                         </p>
                       </div>
                     )}
                   </>
                 )}
 
-                {appointment.status === "anulată" && (
+                {appointment.status === "cancelled" && (
                   <>
                     <div className="flex items-center gap-2 text-sm font-medium text-destructive">
                       <X className="h-4 w-4" />
-                      Programare anulată
+                      Appointment cancelled
                     </div>
                     <div className="pl-6 text-sm space-y-1 text-muted-foreground italic">
                       <p>
-                        Programarea a fost anulată de către pacient sau medic.
+                        The appointment was cancelled by the patient or the doctor.
                       </p>
                     </div>
                   </>
@@ -205,13 +205,13 @@ const AppointmentList: React.FC = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t mt-4">
-                {appointment.status === "finalizată" && !appointment.isPaid && (
+                {appointment.status === "completed" && !appointment.isPaid && (
                   <StripePaymentModal
                     appointmentId={appointment._id}
                     onPaid={fetchAppointments}
                   />
                 )}
-                {appointment.status === "confirmată" && (
+                {appointment.status === "confirmed" && (
                   <Button
                     variant="destructive"
                     size="sm"
@@ -221,7 +221,7 @@ const AppointmentList: React.FC = () => {
                     }}
                   >
                     <X className="h-4 w-4 mr-2" />
-                    Anulează
+                    Cancel
                   </Button>
                 )}
               </div>
@@ -233,9 +233,9 @@ const AppointmentList: React.FC = () => {
       <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirmă anularea</DialogTitle>
+            <DialogTitle>Confirm cancellation</DialogTitle>
             <DialogDescription>
-              Ești sigur că vrei să anulezi această programare?
+              Are you sure you want to cancel this appointment?
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -243,10 +243,10 @@ const AppointmentList: React.FC = () => {
               variant="outline"
               onClick={() => setCancelDialogOpen(false)}
             >
-              Renunță
+              Go back
             </Button>
             <Button variant="destructive" onClick={handleCancel}>
-              Confirmă anularea
+              Confirm cancellation
             </Button>
           </DialogFooter>
         </DialogContent>

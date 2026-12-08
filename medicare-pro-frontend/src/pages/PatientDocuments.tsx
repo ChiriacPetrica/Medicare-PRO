@@ -18,8 +18,8 @@ const PatientDocuments = ({ userId }: { userId: string }) => {
 
         setFiles(res.data || []);
       } catch (error) {
-        console.error("Eroare la încărcarea fișierelor pacientului:", error);
-        errorToast("Eroare la încărcarea fișierelor pacientului");
+        console.error("Error loading patient files:", error);
+        errorToast("Error loading patient files");
       } finally {
         setLoadingInitialData(false);
       }
@@ -42,8 +42,8 @@ const PatientDocuments = ({ userId }: { userId: string }) => {
       const blobUrl = window.URL.createObjectURL(blob);
       window.open(blobUrl, "_blank");
     } catch (error) {
-      console.error("Eroare la deschiderea fișierului:", error);
-      errorToast("Eroare la deschiderea fișierului");
+      console.error("Error opening file:", error);
+      errorToast("Error opening file");
     } finally {
       setLoadingFile(null);
     }
@@ -56,7 +56,7 @@ const PatientDocuments = ({ userId }: { userId: string }) => {
           <div className="flex justify-center items-center h-64">
             <Loader className="h-6 w-6 animate-spin text-primary" />
             <span className="ml-2 text-sm text-muted-foreground">
-              Se încarcă documente medicale...
+              Loading medical documents...
             </span>
           </div>
         ) : (
@@ -64,7 +64,7 @@ const PatientDocuments = ({ userId }: { userId: string }) => {
             <CardContent className="py-6">
               {files.length === 0 ? (
                 <p className="text-center text-muted-foreground">
-                  Nu există fișiere încărcate.
+                  No files uploaded.
                 </p>
               ) : (
                 <div className="grid grid-cols-1 gap-2">
@@ -76,9 +76,9 @@ const PatientDocuments = ({ userId }: { userId: string }) => {
                       <div className="flex-1 break-words">
                         <p className="font-medium">{file.filename}</p>
                         <p className="text-sm text-muted-foreground">
-                          Încărcat:{" "}
+                          Uploaded:{" "}
                           {new Date(file.uploadDate).toLocaleDateString(
-                            "ro-RO"
+                            "en-GB"
                           )}
                         </p>
                       </div>
@@ -92,12 +92,12 @@ const PatientDocuments = ({ userId }: { userId: string }) => {
                           {loadingFile === file.filename ? (
                             <>
                               <Loader className="h-4 w-4 animate-spin" />
-                              Se încarcă...
+                              Loading...
                             </>
                           ) : (
                             <>
                               <Eye className="h-4 w-4" />
-                              Deschide
+                              Open
                             </>
                           )}
                         </Button>

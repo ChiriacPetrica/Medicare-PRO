@@ -47,7 +47,7 @@ const Topbar = () => {
               className="w-full rounded-none border-t"
               onClick={() => setOpen(false)}
             >
-              Închide
+              Close
             </Button>
           </SheetClose>
         </SheetContent>
@@ -57,7 +57,7 @@ const Topbar = () => {
         <div className="flex-1 flex justify-center mx-2">
           <div className="relative w-full max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
-            <Input placeholder="Caută pacienți..." className="pl-10" />
+            <Input placeholder="Search patients..." className="pl-10" />
           </div>
         </div>
       )}
@@ -67,7 +67,7 @@ const Topbar = () => {
           <div className="relative w-full max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
-              placeholder="Caută programări după data..."
+              placeholder="Search appointments by date..."
               className="pl-10"
             />
           </div>
@@ -86,12 +86,12 @@ const Topbar = () => {
             </div>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuLabel>Notificări</DropdownMenuLabel>
+            <DropdownMenuLabel>Notifications</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem>
-              Consultația de mâine la ora 10:00
+              Tomorrow's appointment at 10:00
             </DropdownMenuItem>
-            <DropdownMenuItem>Rețetă disponibilă</DropdownMenuItem>
+            <DropdownMenuItem>Prescription available</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         {user && (
@@ -122,14 +122,14 @@ const Topbar = () => {
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => navigate("/profile")}>
               <User className="mr-2 h-4 w-4" />
-              Profil
+              Profile
             </DropdownMenuItem>
             <DropdownMenuItem
               className="text-destructive"
               onClick={handleLogout}
             >
               <LogOut className="mr-2 h-4 w-4" />
-              Deconectare
+              Log out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

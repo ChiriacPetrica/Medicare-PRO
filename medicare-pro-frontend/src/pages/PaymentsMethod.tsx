@@ -59,7 +59,7 @@ const Payments = () => {
       const data = await getPaymentMethods();
       setCards(data);
     } catch (err) {
-      console.error("Eroare la fetch carduri:", err);
+      console.error("Error fetching cards:", err);
     } finally {
       setLoading(false);
     }
@@ -89,10 +89,10 @@ const Payments = () => {
       setOpen(false);
       form.reset();
       fetchCards();
-      successToast("Cardul a fost adăugat cu succes");
+      successToast("Card added successfully");
     } catch (error) {
       console.error(error);
-      errorToast("Eroare la adăugarea cardului");
+      errorToast("Error adding the card");
     }
   };
 
@@ -108,19 +108,19 @@ const Payments = () => {
       >
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-semibold">
-            Metodele tale de plată salvate
+            Your saved payment methods
           </h2>
           <Toaster />
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button>
                 <PlusCircle />
-                Adaugă card nou
+                Add new card
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-md flex flex-col items-center">
               <DialogHeader>
-                <DialogTitle className="mb-4">Adaugă un card nou</DialogTitle>
+                <DialogTitle className="mb-4">Add a new card</DialogTitle>
               </DialogHeader>
               <Cards
                 number={form.watch("cardNumber")}
@@ -130,10 +130,9 @@ const Payments = () => {
                 focused={focused}
               />
               <div className="bg-yellow-100 text-yellow-900 border border-yellow-300 rounded-md p-3 w-full text-sm mt-4">
-                <strong>Notă de securitate:</strong> Nu salvăm și nu procesăm
-                direct datele cardului tău. Toate datele introduse sunt tratate
-                printr-un procesator securizat și nu sunt stocate pe serverele
-                noastre.
+                <strong>Security note:</strong> We don't store or process your card
+                details directly. Everything you enter is handled by a secure
+                payment processor and is not stored on our servers.
               </div>
 
               <Form {...form}>
@@ -146,7 +145,7 @@ const Payments = () => {
                     name="cardNumber"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Număr card</FormLabel>
+                        <FormLabel>Card number</FormLabel>
                         <FormControl>
                           <Input
                             placeholder="1234 5678 9012 3456"
@@ -163,10 +162,10 @@ const Payments = () => {
                     name="cardholderName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Nume pe card</FormLabel>
+                        <FormLabel>Name on card</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder="Ion Popescu"
+                            placeholder="John Smith"
                             {...field}
                             onFocus={() => setFocused("name")}
                           />
@@ -212,7 +211,7 @@ const Payments = () => {
                     />
                   </div>
                   <Button type="submit" className="w-full">
-                    Salvează cardul
+                    Save card
                   </Button>
                 </form>
               </Form>
@@ -249,7 +248,7 @@ const Payments = () => {
                     </span>
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    Expiră la <span className="font-medium">{card.expiry}</span>
+                    Expires <span className="font-medium">{card.expiry}</span>
                   </div>
                 </div>
 
@@ -258,14 +257,14 @@ const Payments = () => {
                   onClick={() => setCardToDelete(card)}
                   className="w-full"
                 >
-                  Șterge cardul
+                  Delete card
                 </Button>
               </Card>
             ))}
           </div>
         ) : (
           <div className="text-muted-foreground border p-6 rounded-lg text-center">
-            Nu ai metode de plată salvate.
+            You have no saved payment methods.
           </div>
         )}
 
@@ -275,15 +274,15 @@ const Payments = () => {
         >
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Confirmă ștergerea</DialogTitle>
+              <DialogTitle>Confirm deletion</DialogTitle>
             </DialogHeader>
             <p>
-              Ești sigur că vrei să ștergi cardul{" "}
+              Are you sure you want to delete the card{" "}
               <strong>{cardToDelete?.cardNumberMasked}</strong>?
             </p>
             <div className="flex justify-end gap-2 mt-4">
               <Button variant="outline" onClick={() => setCardToDelete(null)}>
-                Anulează
+                Cancel
               </Button>
               <Button
                 variant="destructive"
@@ -301,7 +300,7 @@ const Payments = () => {
                   }
                 }}
               >
-                Șterge
+                Delete
               </Button>
             </div>
           </DialogContent>

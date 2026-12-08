@@ -11,7 +11,7 @@ const register = async (req, res) => {
     if (user) {
       return res
         .status(400)
-        .json({ message: "Există deja un cont cu această adresă de email" });
+        .json({ message: "An account with this email address already exists" });
     }
 
     // Create new user
@@ -80,7 +80,7 @@ const register = async (req, res) => {
     );
   } catch (err) {
     console.error(err.message);
-    res.status(500).send("Eroare server");
+    res.status(500).send("Server error");
   }
 };
 
@@ -91,13 +91,13 @@ const login = async (req, res) => {
     // Check if user exists
     let user = await User.findOne({ email });
     if (!user) {
-      return res.status(400).json({ message: "Email sau parolă incorecte" });
+      return res.status(400).json({ message: "Incorrect email or password" });
     }
 
     // Verify password
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(400).json({ message: "Email sau parolă incorecte" });
+      return res.status(400).json({ message: "Incorrect email or password" });
     }
 
     // Create JWT token
@@ -131,7 +131,7 @@ const login = async (req, res) => {
     );
   } catch (err) {
     console.error(err.message);
-    res.status(500).send("Eroare server");
+    res.status(500).send("Server error");
   }
 };
 

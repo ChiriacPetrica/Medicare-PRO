@@ -41,7 +41,7 @@ const getAvailableSlots = async (req, res) => {
     const appointments = await Appointment.find({
       doctorId,
       startTime: { $gte: startOfSelectedDay, $lte: endOfSelectedDay },
-      status: "confirmată",
+      status: "confirmed",
     });
 
     const normalizedAppointments = appointments.map((appt) => ({
@@ -64,7 +64,7 @@ const getAvailableSlots = async (req, res) => {
         const localDate = new Date(localTimeString);
         const slotTime = fromZonedTime(localDate, timeZone); // RO → UTC
 
-        const slotTimeInRO = toZonedTime(slotTime, timeZone); // UTC → RO pentru comparație
+        const slotTimeInRO = toZonedTime(slotTime, timeZone); // UTC → RO for comparison
 
         if (isToday(selectedDate) && slotTimeInRO <= nowInRO) continue;
 
@@ -223,9 +223,9 @@ const updateAppointmentStatus = async (req, res) => {
     if (!appointment) return res.status(404).json({ message: "Not found" });
 
     if (action === "cancel") {
-      appointment.status = "anulată";
+      appointment.status = "cancelled";
     } else if (action === "finalize") {
-      appointment.status = "finalizată";
+      appointment.status = "completed";
       if (medication) {
         appointment.medication = medication;
 

@@ -42,7 +42,7 @@ const PatientDashboard: React.FC = () => {
       }
     } catch (error) {
       console.error("Error fetching medical record:", error);
-      errorToast("Eroare la încărcarea fișei medicale");
+      errorToast("Error loading medical record");
     } finally {
       setLoading(false);
     }
@@ -68,11 +68,11 @@ const PatientDashboard: React.FC = () => {
         (appointment) =>
           new Date(appointment.startTime) > now &&
           new Date(appointment.startTime) <= next6h &&
-          appointment.status === "confirmată"
+          appointment.status === "confirmed"
       );
 
       const confirmedFutureAppointments = appointments.filter(
-        (a) => new Date(a.startTime) > now && a.status === "confirmată"
+        (a) => new Date(a.startTime) > now && a.status === "confirmed"
       );
 
       setUpcomingAppointments(confirmedFutureAppointments.length);
@@ -88,7 +88,7 @@ const PatientDashboard: React.FC = () => {
         const diffH = Math.floor(diffMs / (1000 * 60 * 60));
         const diffM = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
 
-        setCountdownText(`Mai sunt ${diffH}h și ${diffM}m până la programare.`);
+        setCountdownText(`${diffH}h and ${diffM}m left until your appointment.`);
       } else {
         setHasUpcoming24h(false);
         setCountdownText(null);
@@ -100,7 +100,7 @@ const PatientDashboard: React.FC = () => {
             doctorName: a.doctorId
               ? `${a.doctorId.firstName} ${a.doctorId.lastName}`
               : "Necunoscut",
-            date: new Date(a.startTime).toLocaleString("ro-RO", {
+            date: new Date(a.startTime).toLocaleString("en-GB", {
               dateStyle: "medium",
               timeStyle: "short",
             }),
@@ -111,7 +111,7 @@ const PatientDashboard: React.FC = () => {
       setDetailedAppointments(detailed);
     } catch (error) {
       console.error("Error fetching appointments:", error);
-      errorToast("Eroare la încărcarea programărilor");
+      errorToast("Error loading appointments");
     } finally {
       setLoading(false);
     }
@@ -146,29 +146,29 @@ const PatientDashboard: React.FC = () => {
         <div className="max-w-7xl mx-auto">
           <div className="mb-6">
             <div className="border border-yellow-300 bg-yellow-100 text-yellow-900 rounded-md p-4 text-sm">
-              <strong>Atenție:</strong> Contul tău nu este complet activat. Te
-              rugăm să confirmi adresa de email și să încarci o fotografie cu
-              actul de identitate pentru a accesa toate funcționalitățile.
+              <strong>Note:</strong> Your account is not fully activated yet.
+              Please confirm your email address and upload a photo of your
+              ID to unlock all features.
             </div>
           </div>
 
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-foreground">
-              Bun venit, {user?.firstName} {user?.lastName}!
+              Welcome, {user?.firstName} {user?.lastName}!
             </h1>
             <p className="text-muted-foreground mt-2">
-              Aici poți vedea un rezumat al activității tale medicale
+              Here's a summary of your medical activity
             </p>
           </div>
           {hasUpcoming24h && (
             <div className="mt-6 border border-destructive/30 rounded-2xl p-6 shadow-lg bg-background mb-8">
               <h2 className="text-xl font-semibold text-destructive mb-2 flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-destructive" />
-                Te așteptăm la clinică!
+                We'll see you at the clinic!
               </h2>
               <p className="text-sm text-destructive mb-2">
-                Ai o programare în următoarele <strong>6 de ore</strong>. Te
-                rugăm să fii prezent la timp.
+                You have an appointment within the next <strong>6 hours</strong>.
+                Please be on time.
               </p>
               {countdownText && (
                 <p className="text-sm font-medium text-foreground mb-6">
@@ -177,7 +177,7 @@ const PatientDashboard: React.FC = () => {
               )}
               <div className="w-full h-[450px] rounded-xl overflow-hidden ring-2 ring-destructive/20">
                 <iframe
-                  title="Locație clinică"
+                  title="Clinic location"
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2714.3920131234556!2d27.572124076470525!3d47.16485942192825!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40cafb4c17e7b141%3A0xc4a088cb7465e46e!2sSpitalul%20Clinic%20de%20Urgenta%20%22Sf.%20Spiridon%22%20Iasi!5e0!3m2!1sro!2sro!4v1714048918292!5m2!1sro!2sro"
                   width="100%"
                   height="100%"
@@ -194,7 +194,7 @@ const PatientDashboard: React.FC = () => {
             <Card className="hover:shadow-lg transition-all duration-200 border-accent/20 hover:border-primary/50">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-foreground">
-                  Programări
+                  Appointments
                 </CardTitle>
                 <Calendar className="h-4 w-4 text-primary" />
               </CardHeader>
@@ -203,7 +203,7 @@ const PatientDashboard: React.FC = () => {
                   {upcomingAppointments}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Programări viitoare
+                  Upcoming appointments
                 </p>
               </CardContent>
             </Card>
@@ -211,7 +211,7 @@ const PatientDashboard: React.FC = () => {
             <Card className="hover:shadow-lg transition-all duration-200 border-accent/20 hover:border-primary/50">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-foreground">
-                  Istoric Medical
+                  Medical history
                 </CardTitle>
                 <FileText className="h-4 w-4 text-primary" />
               </CardHeader>
@@ -220,7 +220,7 @@ const PatientDashboard: React.FC = () => {
                   {pastAppointments}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Consultații anterioare
+                  Past consultations
                 </p>
               </CardContent>
             </Card>
@@ -228,7 +228,7 @@ const PatientDashboard: React.FC = () => {
             <Card className="hover:shadow-lg transition-all duration-200 border-accent/20 hover:border-primary/50">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-foreground">
-                  Medicamente
+                  Medications
                 </CardTitle>
                 <Stethoscope className="h-4 w-4 text-primary" />
               </CardHeader>
@@ -238,21 +238,21 @@ const PatientDashboard: React.FC = () => {
                 </div>
 
                 <p className="text-xs text-muted-foreground">
-                  Medicamente active
+                  Active medications
                 </p>
               </CardContent>
             </Card>
           </div>
           <div className="hidden sm:block mt-10 max-w-7xl mx-auto">
             <h2 className="text-lg font-semibold text-foreground mb-4">
-              Următoarele programări
+              Next appointments
             </h2>
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Doctor</TableHead>
                   <TableHead>Specializare</TableHead>
-                  <TableHead>Data programării</TableHead>
+                  <TableHead>Appointment date</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -262,7 +262,7 @@ const PatientDashboard: React.FC = () => {
                       colSpan={4}
                       className="text-center text-muted-foreground"
                     >
-                      Nicio programare viitoare.
+                      No upcoming appointments.
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -273,7 +273,7 @@ const PatientDashboard: React.FC = () => {
                           <span>{item?.doctorName}</span>
                         </div>
                       </TableCell>
-                      <TableCell>Medic de familie</TableCell>
+                      <TableCell>Family doctor</TableCell>
 
                       <TableCell>{item?.date}</TableCell>
                     </TableRow>
@@ -286,7 +286,7 @@ const PatientDashboard: React.FC = () => {
                     colSpan={4}
                     className="text-right text-sm text-muted-foreground"
                   >
-                    {detailedAppointments.length} programări viitoare
+                    {detailedAppointments.length} upcoming appointments
                   </TableCell>
                 </TableRow>
               </TableFooter>

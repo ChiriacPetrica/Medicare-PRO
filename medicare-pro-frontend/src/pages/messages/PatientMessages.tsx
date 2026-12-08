@@ -56,7 +56,7 @@ export default function PatientMessages() {
                   {doc.firstName} {doc.lastName}
                 </div>
                 <Badge variant="outline" className="text-xs px-2">
-                  {doc.sex === "male" ? "Masculin" : "Feminin"}
+                  {doc.sex === "male" ? "Male" : "Female"}
                 </Badge>
               </div>
               <div className="text-sm text-gray-400 truncate">{doc.email}</div>

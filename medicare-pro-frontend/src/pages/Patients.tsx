@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { userService } from "../services/user";
 import { useNavigate } from "react-router";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
-import { ro } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { User } from "../services/auth";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
 import { Input } from "../components/ui/input";
@@ -54,15 +54,15 @@ const Patients = () => {
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h1 className="text-3xl font-bold text-foreground">
-                Utilizatori înregistrați
+                Registered users
               </h1>
               <p className="text-muted-foreground mt-2 text-base">
-                Editează și consultă fișele persoanelor care beneficiază de
-                îngrijire medicală.
+                View and edit the records of the people in your
+                care.
               </p>
             </div>
             <Input
-              placeholder="Caută după nume..."
+              placeholder="Search by name..."
               className="w-full sm:w-80"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -73,11 +73,11 @@ const Patients = () => {
             {filteredPatients.map((patient) => {
               const createdAt = parseISO(patient.createdAt);
               const createdRelative = formatDistanceToNowStrict(createdAt, {
-                locale: ro,
+                locale: enGB,
                 addSuffix: true,
               });
 
-              const sex = patient.sex === "male" ? "Masculin" : "Feminin";
+              const sex = patient.sex === "male" ? "Male" : "Female";
 
               return (
                 <div
@@ -108,7 +108,7 @@ const Patients = () => {
                         Sex: {sex}
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Cont creat: {createdRelative}
+                        Account created: {createdRelative}
                       </p>
                     </div>
                   </div>
@@ -124,7 +124,7 @@ const Patients = () => {
                       {patient.cnp}
                     </p>
                     <p className="mt-2 text-sm text-primary font-medium opacity-80 group-hover:opacity-100">
-                      Atinge pentru mai multe detalii →
+                      Tap for more details →
                     </p>
                   </div>
                 </div>

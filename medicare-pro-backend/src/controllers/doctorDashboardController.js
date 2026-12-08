@@ -9,7 +9,7 @@ const {
   startOfMonth,
   endOfMonth,
 } = require("date-fns");
-const { ro } = require("date-fns/locale");
+const { enGB } = require("date-fns/locale");
 const mongoose = require("mongoose");
 const { GridFSBucket } = require("mongodb");
 
@@ -91,7 +91,7 @@ const getDashboardStats = async (req, res) => {
       });
 
       appointmentsByDay.push({
-        name: format(date, "EEEE", { locale: ro }),
+        name: format(date, "EEEE", { locale: enGB }),
         appointments: count,
       });
     }
@@ -142,21 +142,21 @@ const getDashboardStats = async (req, res) => {
     conditions.sort((a, b) => b.value - a.value);
     const topConditions = conditions.slice(0, 4);
 
-    // If there are fewer than 4 conditions, add "Altele" category
+    // If there are fewer than 4 conditions, add an "Other" category
     if (topConditions.length < 4) {
-      topConditions.push({ name: "Altele", value: 0 });
+      topConditions.push({ name: "Other", value: 0 });
     }
 
     // Get prescriptions by month for the last 6 months
     const prescriptions = [];
     const months = [
-      "Ian",
+      "Jan",
       "Feb",
       "Mar",
       "Apr",
-      "Mai",
-      "Iun",
-      "Iul",
+      "May",
+      "Jun",
+      "Jul",
       "Aug",
       "Sep",
       "Oct",

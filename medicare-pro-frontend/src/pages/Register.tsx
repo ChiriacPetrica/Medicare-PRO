@@ -59,7 +59,7 @@ export default function Register() {
         <Card className="w-full max-w-md border-border/50 bg-white/95 shadow-lg">
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl text-center text-gray-900">
-              Înregistrare
+              Register
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -75,10 +75,10 @@ export default function Register() {
                       name="firstName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Nume</FormLabel>
+                          <FormLabel>First name</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="Introdu numele tău"
+                              placeholder="Enter your first name"
                               {...field}
                             />
                           </FormControl>
@@ -91,10 +91,10 @@ export default function Register() {
                       name="lastName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Prenume</FormLabel>
+                          <FormLabel>Last name</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="Introdu prenumele tău"
+                              placeholder="Enter your last name"
                               {...field}
                             />
                           </FormControl>
@@ -113,7 +113,7 @@ export default function Register() {
                           <FormLabel>CNP</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="Introdu CNP-ul tău"
+                              placeholder="Enter your CNP (personal ID number)"
                               {...field}
                             />
                           </FormControl>
@@ -126,11 +126,11 @@ export default function Register() {
                       name="age"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Vârstă</FormLabel>
+                          <FormLabel>Age</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
-                              placeholder="Introdu vârsta ta"
+                              placeholder="Enter your age"
                               {...field}
                               onChange={(e) =>
                                 field.onChange(Number(e.target.value))
@@ -155,12 +155,12 @@ export default function Register() {
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Selectează sexul" />
+                              <SelectValue placeholder="Select sex" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="male">Masculin</SelectItem>
-                            <SelectItem value="female">Feminin</SelectItem>
+                            <SelectItem value="male">Male</SelectItem>
+                            <SelectItem value="female">Female</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -177,7 +177,7 @@ export default function Register() {
                         <FormControl>
                           <Input
                             type="email"
-                            placeholder="Introdu adresa de email"
+                            placeholder="Enter your email address"
                             {...field}
                           />
                         </FormControl>
@@ -192,13 +192,13 @@ export default function Register() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Parolă</FormLabel>
+                      <FormLabel>Password</FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Input
                             {...field}
                             type={showPassword ? "text" : "password"}
-                            placeholder="Introdu parola"
+                            placeholder="Enter your password"
                           />
                           <button
                             type="button"
@@ -223,13 +223,13 @@ export default function Register() {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Confirmă parola</FormLabel>
+                      <FormLabel>Confirm password</FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Input
                             {...field}
                             type={showPassword ? "text" : "password"}
-                            placeholder="Confirmă parola"
+                            placeholder="Confirm password"
                           />
                           <button
                             type="button"
@@ -251,10 +251,10 @@ export default function Register() {
 
                 <Alert className="bg-blue-50 border-blue-200">
                   <AlertDescription className="text-sm text-blue-700">
-                    Prin completarea acestui formular, consimțiți la procesarea
-                    datelor personale conform GDPR. Datele furnizate vor fi
-                    utilizate exclusiv în scopul gestionării contului și a
-                    serviciilor medicale.
+                    By completing this form, you consent to the processing of your
+                    personal data under the GDPR. The data you provide will be
+                    used only to manage your account and medical
+                    services.
                   </AlertDescription>
                 </Alert>
 
@@ -262,7 +262,7 @@ export default function Register() {
                   {isLoading && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Înregistrare
+                  Register
                 </Button>
 
                 {error && (
@@ -272,12 +272,12 @@ export default function Register() {
                 )}
 
                 <p className="text-center text-sm text-gray-600">
-                  Ai deja un cont?{" "}
+                  Already have an account?{" "}
                   <Link
                     to="/login"
                     className="font-semibold text-primary hover:text-primary/80 transition-colors"
                   >
-                    Autentificare
+                    Log in
                   </Link>
                 </p>
               </form>
